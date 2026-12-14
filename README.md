@@ -100,12 +100,12 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 
 # 🎵 Mod „Muzyka” – muzyka na voicechacie (Fabric, Minecraft 1.21.1)
 
-Plik: `muzyka-mod-1.0.0-mc1.21.1.jar` (kod w `muzyka-mod/`). Dodatek do **Simple Voice Chat** –
+Plik: `muzyka-mod-1.1.0-mc1.21.1.jar` (kod w `muzyka-mod/`). Dodatek do **Simple Voice Chat** –
 puszcza pliki MP3/WAV przez voicechat, więc słyszą je inni gracze.
 
 ## Instalacja
 1. Fabric Loader **1.21.1** + **Fabric API** + **Simple Voice Chat** (Fabric, 1.21.1).
-2. Do `mods/` wrzuć `muzyka-mod-1.0.0-mc1.21.1.jar`. Na serwerze wystarczy na serwerze
+2. Do `mods/` wrzuć `muzyka-mod-1.1.0-mc1.21.1.jar`. Na serwerze wystarczy na serwerze
    (gracze potrzebują tylko Simple Voice Chat); w singleplayerze/LAN – u siebie.
 3. Uruchom grę raz – powstanie folder `config/muzyka/` (w `.minecraft` albo w folderze serwera).
    Wrzuć tam muzykę (`.mp3` lub `.wav`, max 20 minut).
@@ -128,3 +128,29 @@ puszcza pliki MP3/WAV przez voicechat, więc słyszą je inni gracze.
 Nazwę pliku można wpisać bez rozszerzenia albo tylko początek – Tab podpowiada.
 Każdy gracz może sam ściszyć muzykę: w menu voicechatu (klawisz **V**) → Głośność → suwak **Muzyka**.
 Radio słyszą gracze, którzy byli połączeni z voicechatem w chwili startu utworu.
+
+## 🎧 Spotify (i każdy dźwięk z komputera) – `/spotify`
+Linku ze Spotify nie da się puścić bezpośrednio (utwory są zabezpieczone DRM). Zamiast tego mod
+**przechwytuje dźwięk z Twojego komputera** i dokłada go do Twojego mikrofonu na voicechacie –
+jak udostępnianie dźwięku na Discordzie. Mod musi być **u Ciebie w grze** (klient).
+
+### Ustawienie (Windows, raz)
+1. Zainstaluj darmowy **VB-Audio Virtual Cable** (vb-audio.com/Cable) i zrestartuj komputer.
+2. Puść coś w Spotify, potem: Ustawienia Windows → System → Dźwięk → **Mikser głośności** →
+   przy **Spotify** wybierz wyjście **CABLE Input**. (Teraz Spotify idzie do kabla, nie do głośników.)
+3. W grze: `/spotify urzadzenia` → znajdź **CABLE Output** → `/spotify urzadzenie <numer>`.
+4. `/spotify start` – inni słyszą Spotify. `/spotify odsluch` – żebyś Ty też słyszał.
+
+Nie wybieraj „Miks stereo” – wtedy do innych poszłyby też ich własne głosy z voicechatu (echo).
+
+| Komenda | Działanie |
+|---|---|
+| `/spotify urzadzenia` | lista urządzeń nagrywania |
+| `/spotify urzadzenie <nr>` | wybór urządzenia |
+| `/spotify start` / `stop` | włącz / wyłącz wysyłanie |
+| `/spotify glosnosc <0-200>` | głośność dla innych |
+| `/spotify odsluch` | słyszysz u siebie to, co wysyłasz |
+| `/spotify status` | ustawienia i ewentualny błąd |
+
+Działa też z YouTube w przeglądarce, Apple Music itp. – wystarczy skierować tę aplikację na CABLE Input.
+Muzyka idzie tak jak Twój głos (słyszą ją gracze obok albo Twoja grupa w voicechacie).

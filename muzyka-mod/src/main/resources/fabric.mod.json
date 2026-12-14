@@ -3,11 +3,12 @@
   "id": "muzyka",
   "version": "${version}",
   "name": "Muzyka na voicechacie",
-  "description": "Odtwarzanie muzyki (MP3/WAV) przez Simple Voice Chat: z miejsca gracza albo dla wszystkich jak radio.",
+  "description": "Muzyka (MP3/WAV) przez Simple Voice Chat: od gracza, z głośnika albo dla wszystkich. Komenda /spotify wysyła dźwięk z komputera (np. Spotify) na voicechat.",
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
     "main": ["pl.muzyka.MuzykaMod"],
+    "client": ["pl.muzyka.MuzykaClient"],
     "voicechat": ["pl.muzyka.MuzykaPlugin"]
   },
   "depends": {

@@ -5,6 +5,7 @@ import de.maxhenkel.voicechat.api.VoicechatPlugin;
 import de.maxhenkel.voicechat.api.VoicechatServerApi;
 import de.maxhenkel.voicechat.api.VolumeCategory;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
+import de.maxhenkel.voicechat.api.events.MergeClientSoundEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStartedEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStoppedEvent;
 
@@ -40,6 +41,13 @@ public class MuzykaPlugin implements VoicechatPlugin {
                     .setIcon(ikona())
                     .build();
             api.registerVolumeCategory(kategoria);
+        });
+        // klient: dokłada dźwięk z komputera (/spotify) do mikrofonu
+        reg.registerEvent(MergeClientSoundEvent.class, e -> {
+            short[] ramka = DzwiekPC.ramka();
+            if (ramka != null) {
+                e.mergeAudio(ramka);
+            }
         });
         reg.registerEvent(VoicechatServerStoppedEvent.class, e -> {
             Odtwarzacz.zatrzymajWszystko();
