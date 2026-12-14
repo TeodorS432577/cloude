@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "muzyka",
+  "version": "${version}",
+  "name": "Muzyka na voicechacie",
+  "description": "Odtwarzanie muzyki (MP3/WAV) przez Simple Voice Chat: z miejsca gracza albo dla wszystkich jak radio.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["pl.muzyka.MuzykaMod"],
+    "voicechat": ["pl.muzyka.MuzykaPlugin"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "voicechat": "*"
+  }
+}
