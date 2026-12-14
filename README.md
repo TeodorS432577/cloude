@@ -100,7 +100,7 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 
 # 🎵 Mod „Muzyka” – muzyka na voicechacie (Fabric, Minecraft 1.21.1)
 
-Plik: `muzyka-mod-1.1.0-mc1.21.1.jar` (kod w `muzyka-mod/`). Dodatek do **Simple Voice Chat** –
+Pliki: `muzyka-mod-1.1.0-mc1.21.1.jar` (kod w `muzyka-mod/`) oraz **`muzyka-mod-1.1.0-mc1.21.11.jar` dla Minecraft 1.21.11** (kod w `muzyka-mod-1.21.11/`). Dodatek do **Simple Voice Chat** –
 puszcza pliki MP3/WAV przez voicechat, więc słyszą je inni gracze.
 
 ## Instalacja

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "muzyka",
+  "version": "${version}",
+  "name": "Muzyka na voicechacie",
+  "description": "Muzyka (MP3/WAV) przez Simple Voice Chat: od gracza, z głośnika albo dla wszystkich. Komenda /spotify wysyła dźwięk z komputera (np. Spotify) na voicechat.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["pl.muzyka.MuzykaMod"],
+    "client": ["pl.muzyka.MuzykaClient"],
+    "voicechat": ["pl.muzyka.MuzykaPlugin"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "voicechat": "*"
+  }
+}
