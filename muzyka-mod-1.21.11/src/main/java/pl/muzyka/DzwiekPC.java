@@ -9,25 +9,44 @@ import javax.sound.sampled.SourceDataLine;
 import javax.sound.sampled.TargetDataLine;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 
 /**
- * Przechwytuje dźwięk z urządzenia nagrywającego (np. wirtualny kabel VB-Cable, na który
- * puszczony jest Spotify) i oddaje go ramkami po 20 ms do miksowania z mikrofonem voicechatu.
+ * Przechwytuje dźwięk z komputera i oddaje go ramkami po 20 ms do miksowania z mikrofonem voicechatu.
+ * Źródła: to, co leci z głośników (Windows), tylko Spotify (Windows) albo urządzenie nagrywania.
  * Działa tylko po stronie klienta.
  */
 public final class DzwiekPC {
+    public enum Zrodlo {
+        GLOSNIK("głośnik – cały dźwięk komputera oprócz Minecrafta"),
+        SPOTIFY("tylko Spotify"),
+        URZADZENIE("urządzenie nagrywania");
+
+        public final String opis;
+
+        Zrodlo(String opis) {
+            this.opis = opis;
+        }
+    }
+
     private static final int RAMKA = 960;
     /** Maksymalne opóźnienie w buforze: 0,3 s. */
     private static final int BUFOR = Dekoder.CZESTOTLIWOSC * 3 / 10;
 
     private static final float[] PROBKI = new float[BUFOR * 2];
     private static int odczyt, zapis, ile;
+    private static double faza;
+    private static boolean czeka = true;
 
     public static volatile int glosnosc = 100;
     public static volatile boolean odsluch = false;
+    public static volatile Zrodlo zrodlo = Wasapi.dostepne() ? Zrodlo.GLOSNIK : Zrodlo.URZADZENIE;
     private static volatile String urzadzenie;
     private static volatile Thread watek;
     private static volatile boolean dziala;
+    /** Ostatni błąd przechwytywania (do pokazania graczowi). */
+    public static volatile String blad;
 
     private DzwiekPC() {}
 
@@ -49,6 +68,11 @@ public final class DzwiekPC {
 
     public static void ustawUrzadzenie(String nazwa) {
         urzadzenie = nazwa;
+        ustawZrodlo(Zrodlo.URZADZENIE);
+    }
+
+    public static void ustawZrodlo(Zrodlo z) {
+        zrodlo = z;
         if (dziala) {
             stop();
             start();
@@ -64,7 +88,22 @@ public final class DzwiekPC {
             return;
         }
         dziala = true;
-        watek = new Thread(DzwiekPC::petla, "muzyka-przechwytywanie");
+        blad = null;
+        Zrodlo z = zrodlo;
+        watek = new Thread(() -> {
+            try {
+                if (z == Zrodlo.URZADZENIE) {
+                    petlaUrzadzenie();
+                } else {
+                    petlaGlosnik(z);
+                }
+            } catch (Throwable e) {
+                blad = e.getMessage() != null ? e.getMessage() : e.toString();
+                MuzykaMod.LOG.warn("Przechwytywanie dźwięku nie działa", e);
+            } finally {
+                dziala = false;
+            }
+        }, "muzyka-przechwytywanie");
         watek.setDaemon(true);
         watek.start();
     }
@@ -73,9 +112,8 @@ public final class DzwiekPC {
         dziala = false;
         Thread t = watek;
         if (t != null) {
-            t.interrupt();
             try {
-                t.join(1000);
+                t.join(1500);
             } catch (InterruptedException ignored) {
                 Thread.currentThread().interrupt();
             }
@@ -83,12 +121,66 @@ public final class DzwiekPC {
         watek = null;
         synchronized (PROBKI) {
             odczyt = zapis = ile = 0;
+            faza = 0;
         }
     }
 
-    /** Ostatni błąd przechwytywania (do pokazania graczowi). */
-    public static volatile String blad;
+    /** Czeka chwilę i mówi, czy przechwytywanie wystartowało (null) albo jaki był błąd. */
+    public static String sprawdzStart() {
+        for (int i = 0; i < 20 && dziala && blad == null; i++) {
+            try {
+                Thread.sleep(25);
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
+        return blad;
+    }
 
+    // ---------- głośnik / Spotify (Windows WASAPI) ----------
+    private static void petlaGlosnik(Zrodlo z) throws Exception {
+        long pid;
+        boolean tylkoTen;
+        if (z == Zrodlo.SPOTIFY) {
+            pid = pidSpotify().orElseThrow(() -> new Exception("Spotify nie jest uruchomiony (aplikacja na komputer)"));
+            tylkoTen = true;
+        } else {
+            pid = ProcessHandle.current().pid(); // wszystko oprócz Minecrafta – bez echa z voicechatu
+            tylkoTen = false;
+        }
+        Wasapi w;
+        try {
+            w = new Wasapi(pid, tylkoTen);
+        } catch (Exception e) {
+            if (z != Zrodlo.GLOSNIK) {
+                throw e;
+            }
+            // starszy Windows: cały głośnik (razem z dźwiękiem gry)
+            MuzykaMod.LOG.warn("Nagrywanie bez Minecrafta niedostępne ({}), nagrywam cały głośnik", e.getMessage());
+            w = new Wasapi(0, false);
+        }
+        try (Wasapi wasapi = w) {
+            while (dziala) {
+                wasapi.czytaj(DzwiekPC::wpisz);
+            }
+        }
+    }
+
+    private static Optional<Long> pidSpotify() {
+        return ProcessHandle.allProcesses()
+                .filter(DzwiekPC::toSpotify)
+                .filter(p -> p.parent().map(r -> !toSpotify(r)).orElse(true)) // główny proces
+                .map(ProcessHandle::pid)
+                .findFirst();
+    }
+
+    private static boolean toSpotify(ProcessHandle p) {
+        return p.info().command()
+                .map(c -> c.toLowerCase(Locale.ROOT).endsWith("spotify.exe"))
+                .orElse(false);
+    }
+
+    // ---------- urządzenie nagrywania (Java Sound) ----------
     private static TargetDataLine otworz(AudioFormat[] formatOut) throws Exception {
         Mixer mixer = null;
         String nazwa = urzadzenie;
@@ -123,20 +215,15 @@ public final class DzwiekPC {
         throw new Exception("urządzenie nie obsługuje nagrywania 44,1/48 kHz 16 bit");
     }
 
-    private static void petla() {
-        TargetDataLine linia = null;
+    private static void petlaUrzadzenie() throws Exception {
+        AudioFormat[] f = new AudioFormat[1];
+        TargetDataLine linia = otworz(f);
         SourceDataLine glosniki = null;
         try {
-            AudioFormat[] f = new AudioFormat[1];
-            linia = otworz(f);
             AudioFormat format = f[0];
             int kanaly = format.getChannels();
-            double krok = format.getSampleRate() / Dekoder.CZESTOTLIWOSC;
             linia.start();
-            blad = null;
             byte[] buf = new byte[(int) (format.getSampleRate() / 50) * kanaly * 2];
-            float poprzednia = 0;
-            double faza = 0;
             while (dziala) {
                 int n = linia.read(buf, 0, buf.length);
                 if (n <= 0) {
@@ -152,34 +239,7 @@ public final class DzwiekPC {
                     }
                     mono[i] = (float) suma / kanaly;
                 }
-                // przeliczenie na 48 kHz (liniowo, z ciągłością między paczkami)
-                List<Float> wyjscie = new ArrayList<>();
-                while (faza < ramek) {
-                    int a = (int) Math.floor(faza);
-                    float va = a < 0 ? poprzednia : mono[a];
-                    float vb = a + 1 < ramek ? mono[a + 1] : mono[ramek - 1];
-                    double t = faza - a;
-                    wyjscie.add((float) (va * (1 - t) + vb * t));
-                    faza += krok;
-                }
-                faza -= ramek;
-                poprzednia = mono[ramek - 1];
-                synchronized (PROBKI) {
-                    for (float v : wyjscie) {
-                        if (ile == PROBKI.length) { // bufor pełny – wyrzuć najstarsze
-                            odczyt = (odczyt + 1) % PROBKI.length;
-                            ile--;
-                        }
-                        PROBKI[zapis] = v;
-                        zapis = (zapis + 1) % PROBKI.length;
-                        ile++;
-                    }
-                    // trzymaj małe opóźnienie
-                    while (ile > BUFOR) {
-                        odczyt = (odczyt + 1) % PROBKI.length;
-                        ile--;
-                    }
-                }
+                wpisz(mono, ramek, format.getSampleRate());
                 if (odsluch) {
                     if (glosniki == null) {
                         glosniki = AudioSystem.getSourceDataLine(format);
@@ -192,16 +252,41 @@ public final class DzwiekPC {
                     glosniki = null;
                 }
             }
-        } catch (Exception e) {
-            blad = e.getMessage() != null ? e.getMessage() : e.toString();
-            MuzykaMod.LOG.warn("Przechwytywanie dźwięku nie działa", e);
-            dziala = false;
         } finally {
-            if (linia != null) {
-                linia.close();
-            }
+            linia.close();
             if (glosniki != null) {
                 glosniki.close();
+            }
+        }
+    }
+
+    // ---------- bufor 48 kHz ----------
+    /** Przelicza paczkę na 48 kHz (liniowo) i dokłada do bufora. */
+    private static void wpisz(float[] mono, int ramek, float hz) {
+        if (ramek <= 0) {
+            return;
+        }
+        double krok = hz / Dekoder.CZESTOTLIWOSC;
+        synchronized (PROBKI) {
+            while (faza < ramek) {
+                int a = (int) faza;
+                int b = Math.min(a + 1, ramek - 1);
+                double t = faza - a;
+                float v = (float) (mono[a] * (1 - t) + mono[b] * t);
+                if (ile == PROBKI.length) { // bufor pełny – wyrzuć najstarsze
+                    odczyt = (odczyt + 1) % PROBKI.length;
+                    ile--;
+                }
+                PROBKI[zapis] = v;
+                zapis = (zapis + 1) % PROBKI.length;
+                ile++;
+                faza += krok;
+            }
+            faza -= ramek;
+            // trzymaj małe opóźnienie
+            while (ile > BUFOR) {
+                odczyt = (odczyt + 1) % PROBKI.length;
+                ile--;
             }
         }
     }
@@ -215,9 +300,15 @@ public final class DzwiekPC {
         float g = glosnosc / 100f;
         boolean cisza = true;
         synchronized (PROBKI) {
+            // mały zapas (60 ms), żeby nie przerywało, gdy Windows poda dźwięk nierówno
             if (ile < RAMKA) {
+                czeka = true;
                 return null;
             }
+            if (czeka && ile < 3 * RAMKA) {
+                return null;
+            }
+            czeka = false;
             for (int i = 0; i < RAMKA; i++) {
                 int v = Math.round(PROBKI[odczyt] * g);
                 odczyt = (odczyt + 1) % PROBKI.length;

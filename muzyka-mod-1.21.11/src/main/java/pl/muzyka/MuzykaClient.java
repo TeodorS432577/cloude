@@ -26,11 +26,11 @@ public class MuzykaClient implements ClientModInitializer {
                 .then(literal("urzadzenie")
                         .then(argument("numer", IntegerArgumentType.integer(1))
                                 .executes(MuzykaClient::wybierz)))
-                .then(literal("start").executes(c -> {
-                    DzwiekPC.start();
-                    ok(c, "▶ Wysyłam dźwięk z „" + nazwa() + "” na voicechat");
-                    return 1;
-                }))
+                .then(literal("start").executes(MuzykaClient::start))
+                .then(literal("zrodlo")
+                        .then(literal("glosnik").executes(c -> zrodlo(c, DzwiekPC.Zrodlo.GLOSNIK)))
+                        .then(literal("spotify").executes(c -> zrodlo(c, DzwiekPC.Zrodlo.SPOTIFY)))
+                        .then(literal("urzadzenie").executes(c -> zrodlo(c, DzwiekPC.Zrodlo.URZADZENIE))))
                 .then(literal("stop").executes(c -> {
                     DzwiekPC.stop();
                     ok(c, "⏹ Przestałem wysyłać dźwięk");
@@ -44,14 +44,40 @@ public class MuzykaClient implements ClientModInitializer {
                         })))
                 .then(literal("odsluch").executes(c -> {
                     DzwiekPC.odsluch = !DzwiekPC.odsluch;
-                    ok(c, "🎧 Odsłuch u Ciebie: " + (DzwiekPC.odsluch ? "włączony" : "wyłączony"));
+                    ok(c, "🎧 Odsłuch u Ciebie (tryb urządzenia): " + (DzwiekPC.odsluch ? "włączony" : "wyłączony"));
                     return 1;
                 }))
                 .then(literal("status").executes(MuzykaClient::status))));
     }
 
     private static String nazwa() {
+        if (DzwiekPC.zrodlo != DzwiekPC.Zrodlo.URZADZENIE) {
+            return DzwiekPC.zrodlo.opis;
+        }
         return DzwiekPC.urzadzenie() == null ? "domyślne urządzenie nagrywania" : DzwiekPC.urzadzenie();
+    }
+
+    private static int start(CommandContext<FabricClientCommandSource> c) {
+        DzwiekPC.start();
+        String blad = DzwiekPC.sprawdzStart();
+        if (blad != null) {
+            c.getSource().sendError(Text.literal("Nie mogę przechwycić dźwięku: " + blad));
+            return 0;
+        }
+        ok(c, "▶ Wysyłam na voicechat: " + nazwa());
+        return 1;
+    }
+
+    private static int zrodlo(CommandContext<FabricClientCommandSource> c, DzwiekPC.Zrodlo z) {
+        DzwiekPC.ustawZrodlo(z);
+        ok(c, "✔ Źródło: " + nazwa());
+        if (DzwiekPC.dziala()) {
+            String blad = DzwiekPC.sprawdzStart();
+            if (blad != null) {
+                c.getSource().sendError(Text.literal("Nie mogę przechwycić dźwięku: " + blad));
+            }
+        }
+        return 1;
     }
 
     private static void ok(CommandContext<FabricClientCommandSource> c, String t) {
@@ -62,12 +88,14 @@ public class MuzykaClient implements ClientModInitializer {
         FabricClientCommandSource s = c.getSource();
         s.sendFeedback(Text.literal("🎧 Dźwięk z komputera (Spotify) na voicechat").formatted(Formatting.GOLD, Formatting.BOLD));
         String[][] l = {
-                {"/spotify urzadzenia", "lista urządzeń nagrywania"},
-                {"/spotify urzadzenie <nr>", "wybierz urządzenie (np. CABLE Output)"},
-                {"/spotify start", "zacznij wysyłać dźwięk"},
+                {"/spotify start", "wysyłaj to, co leci z głośników (bez dźwięku gry)"},
+                {"/spotify zrodlo spotify", "wysyłaj tylko Spotify"},
+                {"/spotify zrodlo glosnik", "wysyłaj cały dźwięk komputera oprócz Minecrafta"},
+                {"/spotify urzadzenia", "lista urządzeń nagrywania (mikrofon, kabel)"},
+                {"/spotify urzadzenie <nr>", "wysyłaj z urządzenia nagrywania"},
                 {"/spotify stop", "przestań"},
                 {"/spotify glosnosc <0-200>", "głośność dla innych"},
-                {"/spotify odsluch", "słyszysz to, co wysyłasz"},
+                {"/spotify odsluch", "odsłuch (tylko przy urządzeniu nagrywania)"},
                 {"/spotify status", "co jest ustawione"},
         };
         for (String[] x : l) {
@@ -105,7 +133,7 @@ public class MuzykaClient implements ClientModInitializer {
 
     private static int status(CommandContext<FabricClientCommandSource> c) {
         FabricClientCommandSource s = c.getSource();
-        s.sendFeedback(Text.literal("Urządzenie: " + nazwa()).formatted(Formatting.AQUA));
+        s.sendFeedback(Text.literal("Źródło: " + nazwa()).formatted(Formatting.AQUA));
         s.sendFeedback(Text.literal("Wysyłanie: " + (DzwiekPC.dziala() ? "TAK" : "nie")
                 + ", głośność " + DzwiekPC.glosnosc + "%, odsłuch " + (DzwiekPC.odsluch ? "wł." : "wył."))
                 .formatted(Formatting.AQUA));
