@@ -134,6 +134,21 @@ public final class Draw {
         g.pop();
     }
 
+    /** Linia od (x1, y1) do (x2, y2) w pikselach GUI; grubość w pikselach ekranu. */
+    public static void line(Gfx g, float x1, float y1, float x2, float y2, int thickness, int color) {
+        float dx = x2 - x1, dy = y2 - y1;
+        float len = (float) Math.sqrt(dx * dx + dy * dy);
+        if (len < 0.01f) return;
+        float gs = g.guiScale();
+        g.push();
+        g.translate(x1, y1);
+        g.scale(1f / gs);
+        g.rotate((float) Math.toDegrees(Math.atan2(dy, dx)));
+        int half = Math.max(1, thickness) / 2;
+        g.fill(-half, -half, Math.round(len * gs) + Math.max(1, thickness) - half, Math.max(1, thickness) - half, color);
+        g.pop();
+    }
+
     public static boolean inside(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }

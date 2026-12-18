@@ -36,6 +36,8 @@ public class WaypointsModule extends Module {
     private final SliderSetting maxDistance = add(new SliderSetting("waypoint_max_distance", Section.GENERAL, 100, 10000, 100, 10000,
             v -> v >= 10000 ? I18n.translate("pvphud.unlimited") : Math.round(v) + " m"));
     private final BoolSetting deathPoint = add(new BoolSetting("death_waypoint", Section.GENERAL, true));
+    private final BoolSetting outline = add(new BoolSetting("waypoint_outline", Section.GENERAL, true));
+    private final SliderSetting outlineWidth = add(new SliderSetting("outline_width", Section.STYLE, 1, 6, 1, 2, v -> Math.round(v) + " px"));
     private final ChoiceSetting style = add(new ChoiceSetting("waypoint_style", Section.STYLE, 0, "box", "diamond"));
     private final SliderSetting markerScale = add(new SliderSetting("scale", Section.STYLE, 0.5, 2.5, 0.05, 1.25, SliderSetting::times));
     private final SliderSetting opacity = add(new SliderSetting("background_opacity", Section.STYLE, 0, 100, 5, 55, SliderSetting::percent));
@@ -75,11 +77,19 @@ public class WaypointsModule extends Module {
         List<Waypoint> list = new ArrayList<>();
         for (Waypoint w : Waypoints.current()) {
             double d = w.distanceTo(px, py, pz);
-            if (w.visible && dim.equals(w.dimension) && d >= 3 && (maxDistance.get() >= 10000 || d <= maxDistance.get())) {
+            if (w.visible && dim.equals(w.dimension) && (maxDistance.get() >= 10000 || d <= maxDistance.get())) {
                 list.add(w);
             }
         }
         list.sort(Comparator.comparingDouble((Waypoint w) -> -w.distanceTo(px, py, pz)));
+
+        // obramowanie bloku waypointa (kontur sześcianu w kolorze waypointa)
+        if (outline.on()) {
+            for (Waypoint w : list) {
+                if (w.distanceTo(px, py, pz) <= 256) blockOutline(g, w, 0xFF000000 | w.color, outlineWidth.i());
+            }
+        }
+        list.removeIf(w -> w.distanceTo(px, py, pz) < 3);
 
         float s = markerScale.f();
         int alpha = (int) Math.round(opacity.get() / 100.0 * 255) << 24;
@@ -119,6 +129,24 @@ public class WaypointsModule extends Module {
             sb.append('[').append(Math.round(dist)).append("m]");
         }
         return sb.toString();
+    }
+
+    /** 12 krawędzi bloku rzutowanych na ekran; krawędzie za kamerą są pomijane. */
+    private static void blockOutline(Gfx g, Waypoint w, int color, int width) {
+        float[][] c = new float[8][];
+        for (int i = 0; i < 8; i++) {
+            c[i] = Projection.toScreen(w.x + (i & 1), w.y + (i >> 1 & 1), w.z + (i >> 2 & 1), g.width(), g.height());
+        }
+        int[][] edges = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3}, {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+        int shadow = 0x90000000;
+        for (int pass = 0; pass < 2; pass++) {
+            for (int[] e : edges) {
+                float[] a = c[e[0]], b = c[e[1]];
+                if (a == null || b == null) continue;
+                if (pass == 0) Draw.line(g, a[0], a[1], b[0], b[1], width + 2, shadow);
+                else Draw.line(g, a[0], a[1], b[0], b[1], width, color);
+            }
+        }
     }
 
     /** Romb 9x9 z ciemnym obrysem, środek w (0, 0). */

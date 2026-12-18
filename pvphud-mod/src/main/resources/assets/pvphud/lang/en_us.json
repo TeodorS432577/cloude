@@ -198,5 +198,7 @@
   "pvphud.help.zoom": "C (hold) – zoom",
   "pvphud.help.fullbright": "G – fullbright",
   "pvphud.help.waypoint_add": "B – add waypoint",
-  "pvphud.help.waypoint_list": "N – waypoint list"
+  "pvphud.help.waypoint_list": "N – waypoint list",
+  "pvphud.setting.waypoint_outline": "Block outline",
+  "pvphud.setting.outline_width": "Outline width"
 }
