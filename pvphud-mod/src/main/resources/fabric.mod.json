@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "pvphud",
+  "version": "${version}",
+  "name": "PvP HUD",
+  "description": "Klient PvP: FPS, CPS, ping, koordynaty, klawisze, zbroja, toggle sprint i zoom. Menu pod prawym Shiftem, elementy przeciąga się myszką.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["pl.pvphud.PvpHudClient"] },
+  "mixins": ["pvphud.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

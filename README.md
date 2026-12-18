@@ -95,3 +95,42 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 | `powodzBloto` | 0 | brązowa rzeka: 0 = przy burzy, 1 = zawsze, 2 = nigdy |
 
 ⚠ Uwaga: z włączoną fizyką woda z wiadra rozlewa się w cienką kałużę (nie ma nieskończonych źródeł).
+
+---
+
+# ⚔ Mod „PvP HUD” (Fabric, Minecraft 1.21.1) – klient PvP w stylu Lunar Clienta
+
+Plik: `pvphud-1.0.0-mc1.21.1.jar` (kod w `pvphud-mod/`). Mod działa **tylko u gracza**: nie trzeba go instalować na serwerze.
+
+## Instalacja
+1. Zainstaluj [Fabric Loader](https://fabricmc.net/use/) dla **1.21.1**.
+2. Do `.minecraft/mods/` wrzuć `pvphud-1.0.0-mc1.21.1.jar` oraz **Fabric API** (dla 1.21.1).
+
+## Co jest w środku
+| Moduł | Opis |
+|---|---|
+| FPS | liczba klatek na sekundę |
+| CPS | kliknięcia na sekundę: lewy \| prawy przycisk |
+| Ping | opóźnienie do serwera w ms |
+| Koordynaty | X / Y / Z i kierunek patrzenia |
+| Klawisze | W A S D, LPM/PPM z CPS i spacja; wciśnięte płynnie się podświetlają |
+| Zbroja | hełm, napierśnik, spodnie, buty i przedmiot w ręce z pozostałą wytrzymałością (na żółto <25%, na czerwono <10%) |
+| Toggle Sprint | sprint włączony cały czas (napis `[Sprint (przełączony)]`) |
+| Zoom | przytrzymaj **C**; kółkiem myszy zmieniasz przybliżenie |
+
+## Sterowanie
+- **Prawy Shift**: menu. Włączasz/wyłączasz moduły, zmieniasz kolor tekstu i tło, a elementy HUD-a **przeciągasz myszką** w dowolne miejsce.
+- **C** (przytrzymaj): zoom.
+- Klawisze zmienisz w *Opcje → Sterowanie → PvP HUD*.
+
+Ustawienia zapisują się w `.minecraft/config/pvphud.json`.
+
+![HUD](zrzut-pvphud.png)
+![Menu](zrzut-pvphud-menu.png)
+
+## Budowanie ze źródeł
+```bash
+cd pvphud-mod
+./gradlew build   # gotowy plik: build/libs/pvphud-1.0.0.jar
+./gradlew runClient   # uruchamia grę z modem
+```
