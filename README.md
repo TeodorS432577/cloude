@@ -100,7 +100,7 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 
 # ⚔ Mod „PvP HUD” 2.0 (Fabric, Minecraft 1.21–1.21.11) – klient PvP
 
-Działa **tylko u gracza**, nie trzeba go instalować na serwerze. Gotowe pliki są w folderze `pvphud-jars/`,
+Działa **tylko u gracza**, nie trzeba go instalować na serwerze. Wszystkie wersje w jednym archiwum: `pvphud-2.0.0.zip`. Gotowe pliki są też w folderze `pvphud-jars/`,
 po jednym na każdą wersję gry (np. `pvphud-2.0.0+mc1.21.4.jar`). Kod jest w `pvphud-mod/`.
 
 ## Instalacja
