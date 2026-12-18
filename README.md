@@ -53,6 +53,16 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 1. Zainstaluj [Fabric Loader](https://fabricmc.net/use/) dla **1.21.1**.
 2. Do `.minecraft/mods/` wrzuć `powodz-mod-1.1.0-mc1.21.1.jar` oraz **Fabric API** (dla 1.21.1).
 
+### Lunar Client
+Wymaga konta Microsoft z kupioną Minecraft: Java Edition.
+1. W Lunar Client wybierz wersję **1.21.1** (dokładnie tę – na innych mod się nie wczyta) i włącz moduł **Fabric**.
+2. Kliknij przycisk w prawym dolnym rogu → **Mods**.
+3. Przeciągnij `powodz-mod-1.1.0-mc1.21.1.jar` do zakładki 📁 **Mods** (Fabric API Lunar ma już w zestawie).
+4. Uruchom grę. Jeśli Lunar pokaże konflikt, najedź na 🔍 **Show Conflicts**.
+
+Ładowanie modów w Lunar Client jest w fazie beta – jeśli coś się wysypie, użyj dodatku **Vanilla** w Lunarze
+albo zwykłego launchera z Fabric.
+
 ## Co robi
 - **Woda jest skończona** – ma 8 warstw (po 1/8 bloku = „piksele”). Nie tworzy się z niczego; spływa w dół i wyrównuje się na boki.
 - **Deszcz** dolewa po 1/8 bloku w losowych miejscach wokół graczy (w każdym biomie, gdzie pada), **burza 3× więcej**.
