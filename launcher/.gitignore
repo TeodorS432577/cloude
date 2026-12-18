@@ -1,2 +1,4 @@
 out/
-pvphud-launcher.jar
+nonclient-launcher.jar
+NonClient.exe
+exe/stub.res

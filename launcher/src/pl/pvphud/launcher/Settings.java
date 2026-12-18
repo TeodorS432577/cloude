@@ -7,9 +7,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Properties;
 
-/** Ustawienia launchera zapisywane w ~/.pvphud-launcher.properties. */
+/** Ustawienia launchera zapisywane w ~/.nonclient-launcher.properties. */
 public final class Settings {
-    private static final File FILE = new File(System.getProperty("user.home", "."), ".pvphud-launcher.properties");
+    private static final File FILE = new File(System.getProperty("user.home", "."), ".nonclient-launcher.properties");
     private final Properties p = new Properties();
 
     public Settings() {
@@ -69,7 +69,7 @@ public final class Settings {
 
     public void save() {
         try (OutputStream out = new FileOutputStream(FILE)) {
-            p.store(out, "PvP HUD Launcher");
+            p.store(out, "NonClient Launcher");
         } catch (Exception ignored) {
             // nie udało się zapisać – nic poważnego
         }

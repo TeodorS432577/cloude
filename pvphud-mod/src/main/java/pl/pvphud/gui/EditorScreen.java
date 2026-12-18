@@ -137,8 +137,8 @@ public class EditorScreen extends BaseScreen {
     private void drawCenter(Gfx g, int mx, int my) {
         int top = top();
         g.icon("logo", width / 2 - 20, top, 40, 0xFFFFFFFF);
-        int nw = Draw.spacedWidth("PVP HUD");
-        Draw.spaced(g, "PVP HUD", width / 2 - nw / 2, top + 46, Theme.TEXT, true);
+        int nw = Draw.spacedWidth("NONCLIENT");
+        Draw.spaced(g, "NONCLIENT", width / 2 - nw / 2, top + 46, Theme.TEXT, true);
 
         int y = rowY();
         boolean free = dragging == null;

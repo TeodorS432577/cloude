@@ -16,7 +16,7 @@ import pl.pvphud.module.Module;
 import pl.pvphud.module.Modules;
 
 public class PvpHudClient implements ClientModInitializer {
-    public static final Logger LOGGER = LoggerFactory.getLogger("pvphud");
+    public static final Logger LOGGER = LoggerFactory.getLogger("nonclient");
     private static final String CATEGORY = "category.pvphud";
 
     public static KeyBinding menuKey;

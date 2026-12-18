@@ -50,12 +50,8 @@ public final class MenuFrame {
 
         // znak i nazwa
         int lx = x + 10, ly = y + HEADER / 2;
-        for (int i = -4; i <= 4; i++) {
-            int half = 4 - Math.abs(i);
-            g.fill(lx + 4 - half, ly + i, lx + 5 + half, ly + i + 1, Theme.ACCENT);
-        }
-        g.fill(lx + 4, ly - 2, lx + 5, ly + 3, 0xFFFFFFFF);
-        Draw.spaced(g, "PVP HUD", lx + 14, ly - 4, Theme.TEXT, false);
+        g.icon("logo", lx - 1, ly - 6, 12, 0xFFFFFFFF);
+        Draw.spaced(g, "NONCLIENT", lx + 14, ly - 4, Theme.TEXT, false);
 
         // zakładki
         for (int i = 0; i < TABS.length; i++) {

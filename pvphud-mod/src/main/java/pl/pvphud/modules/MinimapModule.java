@@ -8,7 +8,6 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.fluid.FluidState;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
@@ -39,82 +38,160 @@ public class MinimapModule extends HudModule {
 
     private static final int PAD = 3;
 
-    private int[] colors = new int[0];
+    private static final int CACHE = 256;            // bufor kolumn (większy niż 2 x maks. zasięg)
+    private static final long EMPTY = Long.MIN_VALUE;
+    private static final int NEW_PER_TICK = 1500;    // ile nowych kolumn liczyć na tick
+    private static final int REFRESH_PER_TICK = 160; // ile starych kolumn odświeżać na tick (zmiany bloków)
+
+    // kolory kolumn świata zapamiętane w buforze „zawijanym” (indeks = x, z modulo CACHE)
+    private final long[] cacheKey = new long[CACHE * CACHE];
+    private final int[] cacheColor = new int[CACHE * CACHE];
+    private final int[] cacheHeight = new int[CACHE * CACHE];
+    private String cacheDimension = "";
+    private int cacheY = Integer.MIN_VALUE;
+    private int refreshCursor;
+
+    // gotowa lista prostokątów do narysowania (x0, wiersz, x1, kolor) – liczona tylko po zmianie
+    private int[] runs = new int[0];
+    private int runCount;
     private int mapRadius;
     private int centerX, centerZ;
-    private String mapDimension = "";
-    private int timer;
+    private boolean builtCircle;
+    private boolean dirty = true;
 
     public MinimapModule() {
         super("minimap", Category.HUD, Items.FILLED_MAP, false, Pos.topRight(2, 58));
+        java.util.Arrays.fill(cacheKey, EMPTY);
     }
 
     // ---------- zbieranie kolorów mapy ----------
 
+    private static long key(int x, int z) {
+        return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+    }
+
+    private static int index(int x, int z) {
+        return Math.floorMod(x, CACHE) + Math.floorMod(z, CACHE) * CACHE;
+    }
+
     @Override
     public void tick(MinecraftClient client) {
         if (!isEnabled() || client.world == null || client.player == null) return;
-        if (--timer > 0 && Waypoints.dimension().equals(mapDimension) && mapRadius == range.i()) return;
-        timer = 4;
-        rebuild(client.world, client.player);
-    }
-
-    private void rebuild(ClientWorld world, ClientPlayerEntity player) {
-        int r = range.i();
-        int n = 2 * r;
-        int[] out = new int[n * n];
-        int cx = player.getBlockX(), cz = player.getBlockZ();
+        ClientWorld world = client.world;
+        ClientPlayerEntity player = client.player;
         boolean cave = world.getDimension().hasCeiling();
-        int startY = player.getBlockY() + 2;
-        int[] heights = new int[n * n];
+        String dim = Waypoints.dimension();
+        int py = player.getBlockY();
+        if (!dim.equals(cacheDimension) || (cave && Math.abs(py - cacheY) > 3)) {
+            java.util.Arrays.fill(cacheKey, EMPTY);
+            cacheDimension = dim;
+            cacheY = py;
+            dirty = true;
+        }
+        int r = range.i(), n = 2 * r;
+        int cx = player.getBlockX(), cz = player.getBlockZ();
         BlockPos.Mutable pos = new BlockPos.Mutable();
 
+        int budget = NEW_PER_TICK;
+        outer:
         for (int j = 0; j < n; j++) {
             for (int i = 0; i < n; i++) {
                 int x = cx - r + i, z = cz - r + j;
-                if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) {
-                    heights[j * n + i] = Integer.MIN_VALUE;
-                    continue;
+                int idx = index(x, z);
+                if (cacheKey[idx] == key(x, z)) continue;
+                if (sample(world, pos, x, z, cave, cacheY + 2, idx)) {
+                    dirty = true;
+                    if (--budget <= 0) break outer;
                 }
-                int y = cave ? caveTop(world, pos, x, startY, z) : Compat.topY(world, x, z) - 1;
-                if (y == Integer.MIN_VALUE || y < world.getBottomY()) {
-                    heights[j * n + i] = Integer.MIN_VALUE;
-                    continue;
-                }
-                pos.set(x, y, z);
-                BlockState state = world.getBlockState(pos);
-                FluidState fluid = state.getFluidState();
-                int color;
-                if (fluid.isIn(FluidTags.WATER)) {
-                    int depth = 0;
-                    while (depth < 12 && world.getFluidState(pos.move(0, -1, 0)).isIn(FluidTags.WATER)) depth++;
-                    color = shade(MapColor.WATER_BLUE.color, 1.0f - depth * 0.035f);
-                } else {
-                    MapColor mc = state.getMapColor(world, pos.set(x, y, z));
-                    color = mc == MapColor.CLEAR ? 0x404040 : mc.color;
-                }
-                heights[j * n + i] = y;
-                out[j * n + i] = color;
             }
         }
-        // cieniowanie jak na mapach: wyżej niż sąsiad z północy = jaśniej, niżej = ciemniej
+        for (int k = 0; k < REFRESH_PER_TICK; k++) {
+            refreshCursor = (refreshCursor + 1) % (n * n);
+            int x = cx - r + refreshCursor % n, z = cz - r + refreshCursor / n;
+            int idx = index(x, z);
+            if (cacheKey[idx] != key(x, z)) continue;
+            int oldColor = cacheColor[idx], oldHeight = cacheHeight[idx];
+            sample(world, pos, x, z, cave, cacheY + 2, idx);
+            if (cacheColor[idx] != oldColor || cacheHeight[idx] != oldHeight) dirty = true;
+        }
+        if (dirty || cx != centerX || cz != centerZ || r != mapRadius || builtCircle != circle()) {
+            buildRuns(r, cx, cz);
+            dirty = false;
+        }
+    }
+
+    /** Liczy kolor i wysokość jednej kolumny; false, gdy chunk nie jest wczytany. */
+    private boolean sample(ClientWorld world, BlockPos.Mutable pos, int x, int z, boolean cave, int startY, int idx) {
+        if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return false;
+        int y = cave ? caveTop(world, pos, x, startY, z) : Compat.topY(world, x, z) - 1;
+        int color;
+        if (y == Integer.MIN_VALUE || y < world.getBottomY()) {
+            color = -1;
+            y = Integer.MIN_VALUE;
+        } else {
+            pos.set(x, y, z);
+            BlockState state = world.getBlockState(pos);
+            if (state.getFluidState().isIn(FluidTags.WATER)) {
+                int depth = 0;
+                while (depth < 8 && world.getFluidState(pos.move(0, -1, 0)).isIn(FluidTags.WATER)) depth++;
+                color = shade(MapColor.WATER_BLUE.color, 1.0f - depth * 0.05f);
+            } else {
+                MapColor mc = state.getMapColor(world, pos.set(x, y, z));
+                color = mc == MapColor.CLEAR ? 0x404040 : mc.color;
+            }
+        }
+        cacheKey[idx] = key(x, z);
+        cacheColor[idx] = color;
+        cacheHeight[idx] = y;
+        return true;
+    }
+
+    /** Lista prostokątów (sklejone sąsiednie piksele tego samego koloru) z cieniowaniem wysokości. */
+    private void buildRuns(int r, int cx, int cz) {
+        int n = 2 * r;
+        float lim = r - 1f;
+        boolean round = circle();
+        int[] out = new int[Math.max(64, runs.length)];
+        int count = 0;
         for (int j = 0; j < n; j++) {
-            for (int i = 0; i < n; i++) {
-                int h = heights[j * n + i];
-                if (h == Integer.MIN_VALUE) {
-                    out[j * n + i] = 0;
-                    continue;
+            int runStart = 0, runColor = 0;
+            for (int i = 0; i <= n; i++) {
+                int color = 0;
+                if (i < n) {
+                    float rx = i + 0.5f - r, ry = j + 0.5f - r;
+                    boolean in = round ? rx * rx + ry * ry <= lim * lim : Math.abs(rx) <= lim && Math.abs(ry) <= lim;
+                    if (in) color = pixel(cx - r + i, cz - r + j);
                 }
-                int hn = j > 0 ? heights[(j - 1) * n + i] : h;
-                float f = hn == Integer.MIN_VALUE || h == hn ? 1f : (h > hn ? 1.12f : 0.82f);
-                out[j * n + i] = 0xFF000000 | shade(out[j * n + i], f);
+                if (color != runColor) {
+                    if (runColor != 0) {
+                        if (count + 4 > out.length) out = java.util.Arrays.copyOf(out, out.length * 2);
+                        out[count++] = runStart;
+                        out[count++] = j;
+                        out[count++] = i;
+                        out[count++] = runColor;
+                    }
+                    runStart = i;
+                    runColor = color;
+                }
             }
         }
-        colors = out;
+        runs = out;
+        runCount = count;
         mapRadius = r;
         centerX = cx;
         centerZ = cz;
-        mapDimension = Waypoints.dimension();
+        builtCircle = round;
+    }
+
+    /** Kolor piksela z cieniowaniem jak na mapach (wyżej niż sąsiad z północy = jaśniej, niżej = ciemniej). */
+    private int pixel(int x, int z) {
+        int idx = index(x, z);
+        if (cacheKey[idx] != key(x, z) || cacheColor[idx] < 0) return 0;
+        int h = cacheHeight[idx];
+        int ni = index(x, z - 1);
+        int hn = cacheKey[ni] == key(x, z - 1) ? cacheHeight[ni] : h;
+        float f = hn == Integer.MIN_VALUE || h == hn ? 1f : (h > hn ? 1.12f : 0.82f);
+        return 0xFF000000 | shade(cacheColor[idx], f);
     }
 
     /** W Netherze: pierwszy blok z wolnym miejscem nad nim, idąc w dół od gracza. */
@@ -171,34 +248,18 @@ public class MinimapModule extends HudModule {
         ClientPlayerEntity p = c.player;
         int r = mapRadius;
         int n = 2 * r;
-        if (p != null && colors.length == n * n && n > 0) {
+        if (p != null && n > 0 && runCount > 0) {
             float pixel = inner / (float) n;
             float offX = (float) (centerX - p.getX());
             float offZ = (float) (centerZ - p.getZ());
-            float lim = r - 0.5f;
             g.push();
             g.translate(PAD, PAD);
             g.scale(pixel);
             g.translate(offX, offZ);
-            final int[] col = colors;
+            final int[] list = runs;
+            final int count = runCount;
             g.batch(() -> {
-                for (int j = 0; j < n; j++) {
-                    float ry = j + 0.5f + offZ - r;
-                    int runStart = -1, runColor = 0;
-                    for (int i = 0; i <= n; i++) {
-                        int color = 0;
-                        if (i < n) {
-                            float rx = i + 0.5f + offX - r;
-                            boolean in = circle() ? rx * rx + ry * ry <= lim * lim : Math.abs(rx) <= lim && Math.abs(ry) <= lim;
-                            if (in) color = col[j * n + i];
-                        }
-                        if (color != runColor) {
-                            if (runColor != 0) g.fill(runStart, j, i, j + 1, runColor);
-                            runStart = i;
-                            runColor = color;
-                        }
-                    }
-                }
+                for (int k = 0; k < count; k += 4) g.fill(list[k], list[k + 1], list[k + 2], list[k + 1] + 1, list[k + 3]);
             });
             g.pop();
 

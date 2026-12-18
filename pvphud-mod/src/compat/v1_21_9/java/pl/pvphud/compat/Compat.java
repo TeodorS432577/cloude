@@ -24,14 +24,14 @@ public final class Compat {
     private Compat() {
     }
 
-    private static final KeyBinding.Category CATEGORY = KeyBinding.Category.create(Identifier.of("pvphud", "main"));
+    private static final KeyBinding.Category CATEGORY = KeyBinding.Category.create(Identifier.of("nonclient", "main"));
 
     public static KeyBinding registerKey(String translationKey, int glfwKey, String category) {
         return KeyBindingHelper.registerKeyBinding(new KeyBinding(translationKey, InputUtil.Type.KEYSYM, glfwKey, CATEGORY));
     }
 
     public static void registerHud(Consumer<Gfx> renderer) {
-        HudElementRegistry.addLast(Identifier.of("pvphud", "hud"), (ctx, tickCounter) -> renderer.accept(new Gfx(ctx)));
+        HudElementRegistry.addLast(Identifier.of("nonclient", "hud"), (ctx, tickCounter) -> renderer.accept(new Gfx(ctx)));
     }
 
     /** Zapamiętuje macierze kamery z każdej klatki (do rzutowania waypointów na ekran). */

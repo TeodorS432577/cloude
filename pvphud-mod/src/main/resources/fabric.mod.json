@@ -1,16 +1,23 @@
 {
   "schemaVersion": 1,
-  "id": "pvphud",
+  "id": "nonclient",
   "version": "${version}",
-  "name": "PvP HUD",
-  "description": "Klient PvP w stylu Lunar: HUD (FPS, CPS, ping, koordynaty, zbroja, mikstury, klawisze…), minimapa, waypointy, zoom, fullbright, własny celownik. Menu z wyszukiwarką pod prawym Shiftem.",
+  "name": "NonClient",
+  "description": "NonClient – klient PvP: HUD (FPS, CPS, ping, koordynaty, zbroja, mikstury, klawisze…), minimapa, waypointy, zoom, fullbright, własny celownik. Prawy Shift w grze otwiera edytor.",
   "license": "MIT",
   "environment": "client",
-  "entrypoints": { "client": ["pl.pvphud.PvpHudClient"] },
-  "mixins": ["pvphud.mixins.json"],
+  "entrypoints": {
+    "client": [
+      "pl.pvphud.PvpHudClient"
+    ]
+  },
+  "mixins": [
+    "nonclient.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "${minecraft}",
     "java": ">=21"
-  }
+  },
+  "icon": "assets/nonclient/logo_256.png"
 }

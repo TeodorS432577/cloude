@@ -1,6 +1,6 @@
 # Notatki techniczne (dla kolejnej sesji Claude)
 
-Gałąź robocza: `claude/bold-fermat-4x6d72`. Mod nazywa się na razie „PvP HUD” (id `pvphud`), ma zostać przemianowany na **NonClient**.
+Gałąź robocza: `claude/bold-fermat-4x6d72`. Mod nazywa się **NonClient** (id `nonclient`, zasoby `assets/nonclient`, config `nonclient.json` z migracją z `pvphud.json`). Pakiety Javy zostały `pl.pvphud` (wewnętrzne).
 
 ## Struktura
 - `pvphud-mod/` – mod Fabric (Yarn mappings). Kod wspólny: `src/main/java/pl/pvphud/` (moduły, GUI, config).
@@ -24,20 +24,21 @@ Gałąź robocza: `claude/bold-fermat-4x6d72`. Mod nazywa się na razie „PvP H
   sterowanie `xdotool`, zrzuty `import -window root`. Świat testowy tworzy `./gradlew runServer` (eula=true), potem kopia do `run/saves/`.
 - Sygnatury metod do mixinów sprawdzaj `javap` na `~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/<mc>-...yarn.../*.jar`.
 
-## Zrobione ostatnio (kod jest, gotowe jary/zipy jeszcze BEZ tego)
-- Obramowanie bloku waypointa (kontur sześcianu w kolorze waypointa, opcje „Obramowanie bloku” i „Grubość obramowania”) –
-  przetestowane w grze na 1.21.1 i 1.21.11. Trzeba przebudować wszystkie wersje, zipy i launcher.
+## Zrobione ostatnio
+- Obramowanie bloku waypointa, zmiana nazwy na NonClient (logo „N” z gradientem), minimapa z buforem kolumn
+  (liczy tylko nowe kolumny, lista prostokątów liczona tylko po zmianie) – mniej lagów.
+- Launcher w nowym wyglądzie (karta, lista rozwijana wersji, GRAJ z gradientem) + `NonClient.exe`
+  (`launcher/exe/stub.c` kompilowany MinGW, do niego doklejony JAR + `zip -A`). Exe nietestowany na Windowsie.
+- Gotowe pliki: `nonclient-jars/`, `nonclient-2.0.0.zip`, `nonclient-launcher.zip`.
+- ODMÓWIONO: launcher „non-premium” (gra z samym nickiem bez konta Microsoft) – pozwalałby grać bez kupionej gry.
 
 ## Do zrobienia (prośby użytkownika)
-1. Zmiana nazwy na **NonClient** wszędzie, co widzi gracz: nazwa moda, menu, edytor, launcher, nazwy plików (`nonclient-…jar`),
-   folder gry w launcherze (`.minecraft/nonclient/<mc>`), profil „NonClient <mc>”, nowe logo (własne, np. litera N – bez logo Lunara).
-   Config: `nonclient.json` z migracją ze starego `pvphud.json`.
-2. Własne **menu główne** zamiast ekranu tytułowego (w stylu menu głównego Lunar Client, ale bez ich logo/sklepu/kalendarza):
+1. Własne **menu główne** zamiast ekranu tytułowego (w stylu menu głównego Lunar Client, ale bez ich logo/sklepu/kalendarza):
    rozmyta panorama, logo + „NONCLIENT” na środku, ciemne zaokrąglone przyciski z ikonami: Tryb jednoosobowy, Tryb wieloosobowy,
    rząd Mody (menu NonClient) / Realms, na dole rząd ikon: ustawienia, język, dostępność, wyjście; nick gracza w lewym górnym rogu,
    wyjście w prawym górnym, wersja w lewym dolnym, „Nie jest powiązany z Mojang ani Microsoft” w prawym dolnym.
    Pomysł: mixin na `MinecraftClient.setScreen` podmieniający `TitleScreen` na własny ekran; opcja wyłączenia w ustawieniach ogólnych.
-3. Po słowach użytkownika **„wersje start”**: przeniesienie na pozostałe wersje (wybrał „wszystkie”): 1.20.x, potem 26.x
+2. Po słowach użytkownika **„wersje start”**: przeniesienie na pozostałe wersje (wybrał „wszystkie”): 1.20.x, potem 26.x
    (gra bez zaciemnienia, nazwy Mojang – praktycznie osobny kod), 1.17–1.19.4, 1.14–1.16.5 (Java 8), 1.8.9 (Legacy Fabric/Forge).
    Tabela yarn/Fabric API dla wszystkich wersji: meta.fabricmc.net/v2/versions/yarn i maven-metadata fabric-api.
 

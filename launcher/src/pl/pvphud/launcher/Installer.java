@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Instalacja: Fabric Loader dla wybranej wersji gry, PvP HUD (i opcjonalnie pełne Fabric API)
+ * Instalacja: Fabric Loader dla wybranej wersji gry, NonClient (i opcjonalnie pełne Fabric API)
  * do osobnego folderu gry oraz profil w oficjalnym Minecraft Launcherze.
  */
 public final class Installer {
@@ -46,7 +46,7 @@ public final class Installer {
         }
     }
 
-    private static final String UA = "PvPHUD-Launcher/1.0";
+    private static final String UA = "NonClient-Launcher/2.0";
     private static final String META = "https://meta.fabricmc.net/v2/versions/loader/";
 
     private Installer() {
@@ -74,7 +74,7 @@ public final class Installer {
     }
 
     public static File gameDir(File mcDir, String mc) {
-        return new File(mcDir, "pvphud" + File.separator + mc);
+        return new File(mcDir, "nonclient" + File.separator + mc);
     }
 
     public static File modsDir(File mcDir, String mc) {
@@ -82,7 +82,7 @@ public final class Installer {
     }
 
     public static String profileKey(String mc) {
-        return "pvphud-" + mc;
+        return "nonclient-" + mc;
     }
 
     /** Instaluje wszystko i zwraca nazwę profilu w launcherze. */
@@ -123,12 +123,12 @@ public final class Installer {
         if (old != null) {
             for (File f : old) {
                 String n = f.getName();
-                if (n.startsWith("pvphud-") && n.endsWith(".jar")) f.delete();
+                if ((n.startsWith("pvphud-") || n.startsWith("nonclient-")) && n.endsWith(".jar")) f.delete();
                 if (fullFabricApi && n.startsWith("fabric-api-") && n.endsWith(".jar")) f.delete();
             }
         }
 
-        p.status("Kopiuję PvP HUD…");
+        p.status("Kopiuję NonClient…");
         p.progress(0.3);
         Files.write(new File(mods, t.modJar).toPath(), readAll(resource("/mods/" + t.modJar)));
 
@@ -141,7 +141,7 @@ public final class Installer {
 
         p.status("Dodaję profil do Minecraft Launchera…");
         p.progress(0.9);
-        String name = "PvP HUD " + t.mc;
+        String name = "NonClient " + t.mc;
         boolean any = false;
         for (String file : new String[]{"launcher_profiles.json", "launcher_profiles_microsoft_store.json"}) {
             File f = new File(mcDir, file);

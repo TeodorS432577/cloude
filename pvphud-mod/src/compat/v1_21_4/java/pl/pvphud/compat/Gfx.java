@@ -15,7 +15,7 @@ import net.minecraft.util.math.RotationAxis;
 
 /** Rysowanie na ekranie (wersja dla MC 1.21.4–1.21.5). */
 public final class Gfx {
-    private static final Style SMOOTH = Style.EMPTY.withFont(Identifier.of("pvphud", "smooth"));
+    private static final Style SMOOTH = Style.EMPTY.withFont(Identifier.of("nonclient", "smooth"));
     /** Czy używać gładkiej czcionki (ustawiane przez moduł „Gładka czcionka”). */
     public static java.util.function.BooleanSupplier smoothFont = () -> false;
 
@@ -98,9 +98,9 @@ public final class Gfx {
         ctx.drawSpriteStretched(RenderLayer::getGuiTextured, sprite, x, y, size, size);
     }
 
-    /** Ikona z assets/pvphud/textures/gui/sprites/icon/<name>.png, zabarwiona kolorem argb. */
+    /** Ikona z assets/nonclient/textures/gui/sprites/icon/<name>.png, zabarwiona kolorem argb. */
     public void icon(String name, int x, int y, int size, int argb) {
-        ctx.drawGuiTexture(RenderLayer::getGuiTextured, Identifier.of("pvphud", "icon/" + name), x, y, size, size, argb);
+        ctx.drawGuiTexture(RenderLayer::getGuiTextured, Identifier.of("nonclient", "icon/" + name), x, y, size, size, argb);
     }
 
     public void push() {

@@ -1,8 +1,8 @@
 {
-  "category.pvphud": "PvP HUD",
+  "category.pvphud": "NonClient",
   "key.pvphud.menu": "HUD editor and menu",
   "key.pvphud.zoom": "Zoom",
-  "pvphud.menu.title": "PvP HUD",
+  "pvphud.menu.title": "NonClient",
   "pvphud.editor.title": "HUD Editor",
   "pvphud.editor.hint": "Drag • Scroll: size • Right click: settings",
   "pvphud.modules": "MODS",
@@ -188,7 +188,6 @@
   "pvphud.setting.menu_blur": "Menu background blur",
   "pvphud.setting.letter_spacing": "Letter spacing in menus",
   "pvphud.setting.accent_color": "Accent color",
-  "key.category.pvphud.main": "PvP HUD",
   "pvphud.editor.click_to_enable": "click to enable",
   "pvphud.help.menu": "Right Shift – this screen (again to close)",
   "pvphud.help.drag": "Drag an element – move it",
@@ -200,5 +199,6 @@
   "pvphud.help.waypoint_add": "B – add waypoint",
   "pvphud.help.waypoint_list": "N – waypoint list",
   "pvphud.setting.waypoint_outline": "Block outline",
-  "pvphud.setting.outline_width": "Outline width"
+  "pvphud.setting.outline_width": "Outline width",
+  "key.category.nonclient.main": "NonClient"
 }

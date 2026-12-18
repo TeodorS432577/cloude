@@ -14,7 +14,7 @@ import net.minecraft.util.Identifier;
 
 /** Rysowanie na ekranie (wersja dla MC 1.21.6+: Matrix3x2fStack, RenderPipelines). */
 public final class Gfx {
-    private static final Style SMOOTH = Style.EMPTY.withFont(Identifier.of("pvphud", "smooth"));
+    private static final Style SMOOTH = Style.EMPTY.withFont(Identifier.of("nonclient", "smooth"));
     /** Czy używać gładkiej czcionki (ustawiane przez moduł „Gładka czcionka”). */
     public static java.util.function.BooleanSupplier smoothFont = () -> false;
 
@@ -96,9 +96,9 @@ public final class Gfx {
         ctx.drawGuiTexture(RenderPipelines.GUI_TEXTURED, InGameHud.getEffectTexture(effect), x, y, size, size);
     }
 
-    /** Ikona z assets/pvphud/textures/gui/sprites/icon/<name>.png, zabarwiona kolorem argb. */
+    /** Ikona z assets/nonclient/textures/gui/sprites/icon/<name>.png, zabarwiona kolorem argb. */
     public void icon(String name, int x, int y, int size, int argb) {
-        ctx.drawGuiTexture(RenderPipelines.GUI_TEXTURED, Identifier.of("pvphud", "icon/" + name), x, y, size, size, argb);
+        ctx.drawGuiTexture(RenderPipelines.GUI_TEXTURED, Identifier.of("nonclient", "icon/" + name), x, y, size, size, argb);
     }
 
     public void push() {

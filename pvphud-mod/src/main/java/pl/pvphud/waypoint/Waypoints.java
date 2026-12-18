@@ -22,7 +22,8 @@ import java.util.Map;
 /** Waypointy zapisane osobno dla każdego świata i serwera (config/pvphud-waypoints.json). */
 public final class Waypoints {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("pvphud-waypoints.json");
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("nonclient-waypoints.json");
+    private static final Path OLD_FILE = FabricLoader.getInstance().getConfigDir().resolve("pvphud-waypoints.json");
     private static final Type TYPE = new TypeToken<LinkedHashMap<String, List<Waypoint>>>() {
     }.getType();
     /** Kolory nowych waypointów (bez czarnego i szarych). */
@@ -79,8 +80,9 @@ public final class Waypoints {
     public static void load() {
         if (data != null) return;
         Map<String, List<Waypoint>> loaded = null;
-        if (Files.exists(FILE)) {
-            try (Reader r = Files.newBufferedReader(FILE)) {
+        Path source = Files.exists(FILE) ? FILE : OLD_FILE;
+        if (Files.exists(source)) {
+            try (Reader r = Files.newBufferedReader(source)) {
                 loaded = GSON.fromJson(r, TYPE);
             } catch (Exception e) {
                 PvpHudClient.LOGGER.warn("Nie udało się wczytać {}: {}", FILE, e.toString());

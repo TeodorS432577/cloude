@@ -98,14 +98,14 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 
 ---
 
-# ⚔ Mod „PvP HUD” 2.0 (Fabric, Minecraft 1.21–1.21.11) – klient PvP
+# ⚔ Mod „NonClient” 2.0 (Fabric, Minecraft 1.21–1.21.11) – klient PvP
 
-Działa **tylko u gracza**, nie trzeba go instalować na serwerze. Wszystkie wersje w jednym archiwum: `pvphud-2.0.0.zip`. Gotowe pliki są też w folderze `pvphud-jars/`,
-po jednym na każdą wersję gry (np. `pvphud-2.0.0+mc1.21.4.jar`). Kod jest w `pvphud-mod/`.
+Działa **tylko u gracza**, nie trzeba go instalować na serwerze. Wszystkie wersje w jednym archiwum: `nonclient-2.0.0.zip`. Gotowe pliki są też w folderze `nonclient-jars/`,
+po jednym na każdą wersję gry (np. `nonclient-2.0.0+mc1.21.4.jar`). Kod jest w `pvphud-mod/`.
 
 ## Instalacja
 1. Zainstaluj [Fabric Loader](https://fabricmc.net/use/) dla swojej wersji gry (1.21–1.21.11).
-2. Do `.minecraft/mods/` wrzuć plik z `pvphud-jars/` **dla tej samej wersji** i **Fabric API** dla tej wersji.
+2. Do `.minecraft/mods/` wrzuć plik z `nonclient-jars/` **dla tej samej wersji** i **Fabric API** dla tej wersji.
 
 ## Sterowanie
 | Klawisz | Działanie |
@@ -116,7 +116,7 @@ po jednym na każdą wersję gry (np. `pvphud-2.0.0+mc1.21.4.jar`). Kod jest w `
 | **B** | dodaj waypoint w miejscu gracza |
 | **N** | lista waypointów |
 
-Klawisze zmienisz w *Opcje → Sterowanie → PvP HUD*.
+Klawisze zmienisz w *Opcje → Sterowanie → NonClient*.
 
 ## Menu
 - Zakładki **MODUŁY / USTAWIENIA / WAYPOINTY**.
@@ -137,8 +137,8 @@ Klawisze zmienisz w *Opcje → Sterowanie → PvP HUD*.
 Każdy moduł HUD ma też: rozmiar, kolor tekstu, tęczę (chroma), cień, tło i jego krycie, zaokrąglone rogi.
 Elementy przyczepiają się do najbliższej krawędzi ekranu i same wyrównują tekst do niej, więc trzymają układ przy każdej rozdzielczości.
 
-**Waypointy** zapisują się osobno dla każdego świata i serwera (`config/pvphud-waypoints.json`); po śmierci dodaje się punkt „Śmierć”.
-Ustawienia i profile: `config/pvphud.json`.
+**Waypointy** zapisują się osobno dla każdego świata i serwera (`config/nonclient-waypoints.json`); po śmierci dodaje się punkt „Śmierć”.
+Ustawienia i profile: `config/nonclient.json`.
 
 ![HUD](zrzut-pvphud.png)
 ![Menu](zrzut-pvphud-menu.png)
@@ -154,21 +154,21 @@ cd pvphud-mod
 ```
 Kod zależny od wersji gry (rysowanie, ekrany, mixiny) jest w `src/compat/<wariant>/`, a ustawienia wersji w `versions/<wersja>.properties`.
 
-Czcionka Poppins: SIL Open Font License 1.1 (`assets/pvphud/font/ofl-poppins.txt`).
+Czcionka Poppins: SIL Open Font License 1.1 (`assets/nonclient/font/ofl-poppins.txt`).
 
 ---
 
-# 🚀 PvP HUD Launcher
+# 🚀 NonClient Launcher
 
-Plik: `pvphud-launcher.zip` (kod w `launcher/`). Windows: rozpakuj i kliknij dwa razy `PvP-HUD-Launcher.bat`
-(szuka Javy w systemie albo tej, którą pobrał oficjalny Minecraft Launcher). macOS/Linux: `java -jar pvphud-launcher.jar`.
+Plik: `nonclient-launcher.zip` (kod w `launcher/`). Windows: rozpakuj i kliknij dwa razy `NonClient.exe`
+(szuka Javy w systemie albo tej, którą pobrał oficjalny Minecraft Launcher). macOS/Linux: `java -jar nonclient-launcher.jar`.
 
-- Wybierasz wersję gry i klikasz **GRAJ**: launcher instaluje Fabric Loader i PvP HUD do osobnego folderu
-  (`.minecraft/pvphud/<wersja>`), dodaje profil **„PvP HUD <wersja>”** do oficjalnego Minecraft Launchera i go otwiera.
+- Wybierasz wersję gry i klikasz **GRAJ**: launcher instaluje Fabric Loader i NonClient do osobnego folderu
+  (`.minecraft/nonclient/<wersja>`), dodaje profil **„NonClient <wersja>”** do oficjalnego Minecraft Launchera i go otwiera.
 - Logowanie kontem Microsoft odbywa się w oficjalnym launcherze (Mojang nie pozwala innym programom logować się bez swojej zgody).
 - Zakładka **Mody**: lista modów tej wersji, dodawanie i usuwanie plików, otwieranie folderu.
 - Zakładka **Ustawienia**: folder Minecrafta, pamięć RAM dla gry, automatyczne otwieranie launchera, opcjonalnie pełne Fabric API.
-- Tryb tekstowy: `java -jar pvphud-launcher.jar --install 1.21.4 [--dir <.minecraft>] [--ram 4] [--fabric-api] [--no-launch]`.
+- Tryb tekstowy: `java -jar nonclient-launcher.jar --install 1.21.4 [--dir <.minecraft>] [--ram 4] [--fabric-api] [--no-launch]`.
 
 Budowanie: `pvphud-mod/build-all.sh`, potem `launcher/build.sh` (Java 8+, bez zależności).
 

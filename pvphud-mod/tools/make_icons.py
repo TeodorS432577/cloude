@@ -9,7 +9,7 @@ OUT = 64
 W = 20           # grubość linii
 WHITE = (255, 255, 255, 255)
 CLEAR = (0, 0, 0, 0)
-DIR = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "pvphud",
+DIR = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "nonclient",
                    "textures", "gui", "sprites", "icon")
 
 
@@ -245,17 +245,26 @@ def general():
 
 
 def logo():
-    """Własne logo: tarcza z mieczem i iskrą (128x128)."""
-    img, d = canvas()
-    shield = [(128, 14), (226, 50), (218, 140), (186, 196), (128, 242), (70, 196), (38, 140), (30, 50)]
-    d.polygon(shield, outline=WHITE, width=16)
-    d.polygon([(128, 52), (140, 70), (140, 160), (116, 160), (116, 70)], fill=WHITE)   # ostrze
-    d.rounded_rectangle([86, 158, 170, 174], radius=6, fill=WHITE)                   # jelec
-    d.rectangle([121, 174, 135, 206], fill=WHITE)                                     # rękojeść
-    disc(d, 128, 212, 12)
-    for (cx, cy, r) in [(186, 86, 16), (74, 104, 10)]:                               # iskry
-        d.polygon([(cx, cy - r), (cx + r / 4, cy - r / 4), (cx + r, cy), (cx + r / 4, cy + r / 4),
-                   (cx, cy + r), (cx - r / 4, cy + r / 4), (cx - r, cy), (cx - r / 4, cy - r / 4)], fill=WHITE)
+    """Logo NonClient: zaokrąglony kwadrat z gradientem fiolet → błękit i białe N (512x512)."""
+    from PIL import ImageFont
+    size = 512
+    grad = Image.new("RGBA", (size, size))
+    gd = ImageDraw.Draw(grad)
+    for y in range(size):
+        for x in range(0, size, 4):
+            t = (x + y) / (2 * size)
+            c = (int(0x8B + (0x22 - 0x8B) * t), int(0x5C + (0xD3 - 0x5C) * t), int(0xF6 + (0xEE - 0xF6) * t), 255)
+            gd.line([(x, y), (x + 3, y)], fill=c)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=120, fill=255)
+    img = Image.new("RGBA", (size, size), CLEAR)
+    img.paste(grad, (0, 0), mask)
+    font_path = os.path.join(DIR, "..", "..", "..", "..", "font", "poppins.ttf")
+    font = ImageFont.truetype(os.path.normpath(font_path), 380)
+    d = ImageDraw.Draw(img)
+    box = d.textbbox((0, 0), "N", font=font)
+    w, h = box[2] - box[0], box[3] - box[1]
+    d.text(((size - w) / 2 - box[0], (size - h) / 2 - box[1]), "N", font=font, fill=WHITE)
     return img
 
 
@@ -287,4 +296,5 @@ if __name__ == "__main__":
     for name, fn in ICONS.items():
         fn().resize((OUT, OUT), Image.LANCZOS).save(os.path.join(DIR, name + ".png"))
     logo().resize((128, 128), Image.LANCZOS).save(os.path.join(DIR, "logo.png"))
+    logo().resize((256, 256), Image.LANCZOS).save(os.path.join(DIR, "..", "..", "..", "..", "logo_256.png"))
     print(len(ICONS), "ikon ->", os.path.normpath(DIR))

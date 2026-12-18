@@ -14,7 +14,7 @@ import net.minecraft.util.math.RotationAxis;
 
 /** Rysowanie na ekranie (wersja dla MC 1.21–1.21.1). */
 public final class Gfx {
-    private static final Style SMOOTH = Style.EMPTY.withFont(Identifier.of("pvphud", "smooth"));
+    private static final Style SMOOTH = Style.EMPTY.withFont(Identifier.of("nonclient", "smooth"));
     /** Czy używać gładkiej czcionki (ustawiane przez moduł „Gładka czcionka”). */
     public static java.util.function.BooleanSupplier smoothFont = () -> false;
 
@@ -97,12 +97,12 @@ public final class Gfx {
         ctx.drawSprite(x, y, 0, size, size, sprite);
     }
 
-    /** Ikona z assets/pvphud/textures/gui/sprites/icon/<name>.png, zabarwiona kolorem argb. */
+    /** Ikona z assets/nonclient/textures/gui/sprites/icon/<name>.png, zabarwiona kolorem argb. */
     public void icon(String name, int x, int y, int size, int argb) {
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor((argb >> 16 & 0xFF) / 255f, (argb >> 8 & 0xFF) / 255f,
                 (argb & 0xFF) / 255f, (argb >>> 24) / 255f);
-        ctx.drawGuiTexture(Identifier.of("pvphud", "icon/" + name), x, y, size, size);
+        ctx.drawGuiTexture(Identifier.of("nonclient", "icon/" + name), x, y, size, size);
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
     }
 

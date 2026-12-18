@@ -16,12 +16,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Ustawienia modułów w profilach (np. Domyślny, PvP, Survival), zapisywane w config/pvphud.json.
+ * Ustawienia modułów w profilach (np. Domyślny, PvP, Survival), zapisywane w config/nonclient.json.
  * Każdy profil to osobny zestaw włączonych modułów, ich opcji i pozycji.
  */
 public class Config {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("pvphud.json");
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("nonclient.json");
+    private static final Path OLD_FILE = FabricLoader.getInstance().getConfigDir().resolve("pvphud.json");
     private static final Type PROFILE = new TypeToken<LinkedHashMap<String, ModuleData>>() {
     }.getType();
     public static final String DEFAULT = "Domyślny";
@@ -136,8 +137,9 @@ public class Config {
 
     public static void load() {
         Config cfg = null;
-        if (Files.exists(FILE)) {
-            try (Reader r = Files.newBufferedReader(FILE)) {
+        Path source = Files.exists(FILE) ? FILE : OLD_FILE; // ustawienia ze starej nazwy (PvP HUD)
+        if (Files.exists(source)) {
+            try (Reader r = Files.newBufferedReader(source)) {
                 cfg = GSON.fromJson(r, Config.class);
             } catch (Exception e) {
                 PvpHudClient.LOGGER.warn("Nie udało się wczytać {}: {}", FILE, e.toString());

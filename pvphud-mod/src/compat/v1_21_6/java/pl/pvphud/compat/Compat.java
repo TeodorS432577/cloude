@@ -30,7 +30,7 @@ public final class Compat {
     }
 
     public static void registerHud(Consumer<Gfx> renderer) {
-        HudElementRegistry.addLast(Identifier.of("pvphud", "hud"), (ctx, tickCounter) -> renderer.accept(new Gfx(ctx)));
+        HudElementRegistry.addLast(Identifier.of("nonclient", "hud"), (ctx, tickCounter) -> renderer.accept(new Gfx(ctx)));
     }
 
     /** Zapamiętuje macierze kamery z każdej klatki (do rzutowania waypointów na ekran). */

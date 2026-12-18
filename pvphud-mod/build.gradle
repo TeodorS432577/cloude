@@ -9,7 +9,7 @@ file("versions/${mc}.properties").withInputStream { target.load(it) }
 
 version = "${project.mod_version}+mc${mc}"
 group = 'pl.pvphud'
-base { archivesName = 'pvphud' }
+base { archivesName = 'nonclient' }
 
 def apiModules = ['fabric-api-base', 'fabric-key-binding-api-v1', 'fabric-rendering-v1',
                   'fabric-lifecycle-events-v1', 'fabric-resource-loader-v0']

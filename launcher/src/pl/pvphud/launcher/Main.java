@@ -5,7 +5,7 @@ import java.io.File;
 import java.util.List;
 
 /**
- * PvP HUD Launcher. Bez argumentów otwiera okno.
+ * NonClient Launcher. Bez argumentów otwiera okno.
  * Tryb tekstowy: --list albo --install <wersja> [--dir <folder .minecraft>] [--ram <GB>] [--fabric-api] [--no-launch]
  */
 public final class Main {

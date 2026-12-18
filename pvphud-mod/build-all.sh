@@ -11,7 +11,7 @@ mkdir -p dist
 for v in "${VERSIONS[@]}"; do
   echo "=== Minecraft $v ==="
   if ./gradlew build -Pmc="$v" $GRADLE_ARGS; then
-    cp "build/libs/pvphud-$(grep '^mod_version=' gradle.properties | cut -d= -f2)+mc$v.jar" dist/
+    cp "build/libs/nonclient-$(grep '^mod_version=' gradle.properties | cut -d= -f2)+mc$v.jar" dist/
   else
     echo "!!! Nie udało się zbudować dla $v"
   fi
