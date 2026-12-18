@@ -12,6 +12,16 @@ public final class Projection {
     private Projection() {
     }
 
+    /** Od 1.21.9 Fabric nie daje macierzy świata: wtedy liczymy je z kamery (fromCamera). */
+    public static boolean useCamera;
+
+    /** Macierze z pozycji i obrotu kamery oraz ostatniego FOV (z zoomem). */
+    public static void fromCamera(double x, double y, double z, org.joml.Quaternionf rotation, float fovDegrees, float aspect) {
+        Matrix4f proj = new Matrix4f().perspective((float) Math.toRadians(fovDegrees), aspect, 0.05f, 4096f);
+        Matrix4f view = new Matrix4f().rotation(new org.joml.Quaternionf(rotation).conjugate());
+        update(proj, view, x, y, z);
+    }
+
     public static void update(Matrix4f projection, Matrix4f view, double x, double y, double z) {
         MATRIX.set(projection).mul(view);
         camX = x;

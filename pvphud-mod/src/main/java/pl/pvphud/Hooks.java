@@ -10,8 +10,13 @@ public final class Hooks {
     private Hooks() {
     }
 
+    /** Ostatnie FOV świata (z zoomem) – do rzutowania waypointów. */
+    public static float lastFov = 70f;
+
     public static double fov(double fov) {
-        return Modules.ZOOM.apply(fov);
+        double result = Modules.ZOOM.apply(fov);
+        lastFov = (float) result;
+        return result;
     }
 
     public static boolean hideHurtCam() {

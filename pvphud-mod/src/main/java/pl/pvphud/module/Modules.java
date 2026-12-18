@@ -27,12 +27,13 @@ public final class Modules {
     public static final NoHurtCamModule NO_HURT_CAM = new NoHurtCamModule();
     public static final MinimapModule MINIMAP = new MinimapModule();
     public static final WaypointsModule WAYPOINTS = new WaypointsModule();
-    public static final SmoothFontModule SMOOTH_FONT = new SmoothFontModule();
+    /** Ustawienia ogólne – bez karty w menu. */
+    public static final GeneralModule GENERAL = new GeneralModule();
 
     public static final List<Module> ALL = List.of(
             FPS, CPS, PING, COORDS, MINIMAP, WAYPOINTS, ARMOR, POTIONS, CLOCK, SPEED, SERVER,
             KEYSTROKES, TOGGLE_SPRINT, COMBO, REACH, ITEM_COUNTER,
-            ZOOM, CROSSHAIR, FULLBRIGHT, SMOOTH_FONT, LOW_FIRE, NO_HURT_CAM);
+            ZOOM, CROSSHAIR, FULLBRIGHT, LOW_FIRE, NO_HURT_CAM);
 
     private Modules() {
     }

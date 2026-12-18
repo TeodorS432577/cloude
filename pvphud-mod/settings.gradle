@@ -3,5 +3,15 @@ pluginManagement {
         maven { url = 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
     }
+    // Wersja Loom może zależeć od wersji gry (versions/<wersja>.properties, klucz "loom")
+    def mc = startParameter.projectProperties.get('mc') ?: '1.21.1'
+    def props = new Properties()
+    file("versions/${mc}.properties").withInputStream { props.load(it) }
+    def loom = props.getProperty('loom')
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == 'fabric-loom' && loom != null) useVersion(loom)
+        }
+    }
 }
 rootProject.name = 'pvphud'

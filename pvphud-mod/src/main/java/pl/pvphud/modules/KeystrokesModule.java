@@ -29,7 +29,7 @@ public class KeystrokesModule extends HudModule {
     private final Object[] keys = new Object[7];
 
     public KeystrokesModule() {
-        super("keystrokes", Category.PVP, Items.LEVER, true, Pos.topLeft(2, 72));
+        super("keystrokes", Category.PVP, Items.NOTE_BLOCK, true, Pos.topLeft(2, 72));
         for (int i = 0; i < keys.length; i++) keys[i] = new Object();
     }
 

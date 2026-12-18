@@ -18,6 +18,9 @@ public final class Draw {
 
     /** Wywoływane raz na klatkę: krok animacji zależny od czasu. */
     public static void frame() {
+        int accent = pl.pvphud.module.Modules.GENERAL.accent.argb();
+        Theme.ACCENT = accent;
+        Theme.ACCENT_HOVER = lerp(accent, 0xFFFFFFFF, 0.2f);
         long now = Util.getMeasuringTimeNano();
         frameStep = Math.min(1f, (now - lastFrame) / 1_000_000_000f * 14f);
         lastFrame = now;
@@ -99,6 +102,36 @@ public final class Draw {
         g.fill(x + 3, y, x + 4, y + 7, color);
         g.fill(x, y + 3, x + 7, y + 4, color);
         g.fill(x + 3, y + 3, x + 4, y + 4, Theme.CARD);
+    }
+
+    /** Tekst z odstępami między literami (jak w nagłówkach menu). */
+    public static void spaced(Gfx g, String s, int x, int y, int color, boolean shadow) {
+        if (!pl.pvphud.module.Modules.GENERAL.letterSpacing.on()) {
+            g.text(s, x, y, color, shadow);
+            return;
+        }
+        int cx = x;
+        for (int i = 0; i < s.length(); i++) {
+            String ch = String.valueOf(s.charAt(i));
+            g.text(ch, cx, y, color, shadow);
+            cx += Gfx.textWidth(ch) + 2;
+        }
+    }
+
+    public static int spacedWidth(String s) {
+        if (!pl.pvphud.module.Modules.GENERAL.letterSpacing.on()) return Gfx.textWidth(s);
+        int w = 0;
+        for (int i = 0; i < s.length(); i++) w += Gfx.textWidth(String.valueOf(s.charAt(i))) + 2;
+        return Math.max(0, w - 2);
+    }
+
+    /** Tekst z odstępami, wyśrodkowany, w skali (np. 0.75). */
+    public static void spacedCentered(Gfx g, String s, float cx, float y, float scale, int color) {
+        g.push();
+        g.translate(cx, y);
+        g.scale(scale);
+        spaced(g, s, -spacedWidth(s) / 2, 0, color, false);
+        g.pop();
     }
 
     public static boolean inside(double mx, double my, int x, int y, int w, int h) {

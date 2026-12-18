@@ -40,6 +40,10 @@ public final class Compat {
         });
     }
 
+    /** Tu macierze przychodzą z WorldRenderEvents, więc nic nie trzeba liczyć. */
+    public static void updateProjectionFromCamera() {
+    }
+
     /** Fizyczny stan klawisza (działa także przy konflikcie z innym skrótem). */
     public static boolean isHeld(KeyBinding binding) {
         InputUtil.Key key = KeyBindingHelper.getBoundKeyOf(binding);

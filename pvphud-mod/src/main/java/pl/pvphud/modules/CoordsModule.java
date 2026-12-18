@@ -37,8 +37,9 @@ public class CoordsModule extends TextModule {
             String dir = p != null ? p.getHorizontalFacing().asString() : "north";
             out.add(I18n.translate("pvphud.facing", I18n.translate("pvphud.dir." + dir)));
         }
-        if (biome.on() && p != null && p.getWorld() != null) {
-            p.getWorld().getBiome(p.getBlockPos()).getKey().ifPresent(key -> {
+        var world = MinecraftClient.getInstance().world;
+        if (biome.on() && p != null && world != null) {
+            world.getBiome(p.getBlockPos()).getKey().ifPresent(key -> {
                 Identifier id = key.getValue();
                 out.add(I18n.translate("pvphud.biome", I18n.translate("biome." + id.getNamespace() + "." + id.getPath())));
             });

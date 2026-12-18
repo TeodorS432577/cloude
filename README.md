@@ -98,39 +98,60 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 
 ---
 
-# ⚔ Mod „PvP HUD” (Fabric, Minecraft 1.21.1) – klient PvP w stylu Lunar Clienta
+# ⚔ Mod „PvP HUD” 2.0 (Fabric, Minecraft 1.21–1.21.11) – klient PvP
 
-Plik: `pvphud-1.0.0-mc1.21.1.jar` (kod w `pvphud-mod/`). Mod działa **tylko u gracza**: nie trzeba go instalować na serwerze.
+Działa **tylko u gracza**, nie trzeba go instalować na serwerze. Gotowe pliki są w folderze `pvphud-jars/`,
+po jednym na każdą wersję gry (np. `pvphud-2.0.0+mc1.21.4.jar`). Kod jest w `pvphud-mod/`.
 
 ## Instalacja
-1. Zainstaluj [Fabric Loader](https://fabricmc.net/use/) dla **1.21.1**.
-2. Do `.minecraft/mods/` wrzuć `pvphud-1.0.0-mc1.21.1.jar` oraz **Fabric API** (dla 1.21.1).
-
-## Co jest w środku
-| Moduł | Opis |
-|---|---|
-| FPS | liczba klatek na sekundę |
-| CPS | kliknięcia na sekundę: lewy \| prawy przycisk |
-| Ping | opóźnienie do serwera w ms |
-| Koordynaty | X / Y / Z i kierunek patrzenia |
-| Klawisze | W A S D, LPM/PPM z CPS i spacja; wciśnięte płynnie się podświetlają |
-| Zbroja | hełm, napierśnik, spodnie, buty i przedmiot w ręce z pozostałą wytrzymałością (na żółto <25%, na czerwono <10%) |
-| Toggle Sprint | sprint włączony cały czas (napis `[Sprint (przełączony)]`) |
-| Zoom | przytrzymaj **C**; kółkiem myszy zmieniasz przybliżenie |
+1. Zainstaluj [Fabric Loader](https://fabricmc.net/use/) dla swojej wersji gry (1.21–1.21.11).
+2. Do `.minecraft/mods/` wrzuć plik z `pvphud-jars/` **dla tej samej wersji** i **Fabric API** dla tej wersji.
 
 ## Sterowanie
-- **Prawy Shift**: menu. Włączasz/wyłączasz moduły, zmieniasz kolor tekstu i tło, a elementy HUD-a **przeciągasz myszką** w dowolne miejsce.
-- **C** (przytrzymaj): zoom.
-- Klawisze zmienisz w *Opcje → Sterowanie → PvP HUD*.
+| Klawisz | Działanie |
+|---|---|
+| **Prawy Shift** | edytor HUD (drugi raz zamyka): przeciągasz elementy myszką, kółko zmienia rozmiar, PPM otwiera ustawienia; na środku **MODUŁY** (menu), obok waypointy i ustawienia; w rogu **?** (lista klawiszy) i **oko** (pokazuje wyłączone moduły – klik włącza) |
+| **C** (przytrzymaj) | zoom (kółkiem zmieniasz przybliżenie) |
+| **G** | fullbright wł./wył. |
+| **B** | dodaj waypoint w miejscu gracza |
+| **N** | lista waypointów |
 
-Ustawienia zapisują się w `.minecraft/config/pvphud.json`.
+Klawisze zmienisz w *Opcje → Sterowanie → PvP HUD*.
+
+## Menu
+- Zakładki **MODUŁY / USTAWIENIA / WAYPOINTY**.
+- **Profile** po lewej (Domyślny, PvP, Survival, Minimalny + własne): każdy ma swój zestaw modułów, opcji i układ HUD.
+  Ołówek zmienia nazwę, krzyżyk usuwa, „+ Nowy profil” kopiuje obecny.
+- Filtry **WSZYSTKIE / HUD / PVP / GRAFIKA** i **wyszukiwarka** (szuka też po nazwach opcji, bez polskich znaków też działa).
+- Karta modułu: własna biała ikona, pasek **OPCJE** otwiera ustawienia z podglądem na żywo, pasek **WŁĄCZONY/WYŁĄCZONY** przełącza.
+  Ikony rysuje skrypt `pvphud-mod/tools/make_icons.py`.
+- **USTAWIENIA**: gładka czcionka, kolor akcentu menu, rozmycie tła, rozstrzelone napisy.
+
+## Moduły
+| Kategoria | Moduły |
+|---|---|
+| HUD | FPS, Ping (kolor wg jakości), Koordynaty (kierunek, biom), **Minimapa** (kwadrat/koło, gracze, moby, waypointy), **Waypointy**, Zbroja, Efekty mikstur (ukrywa ikony gry), Zegar, Prędkość, Serwer |
+| PvP | CPS, Klawisze, Toggle Sprint, Combo, Zasięg, Licznik przedmiotów (złote jabłka, perły, strzały, totemy) |
+| Grafika | Zoom, Celownik (kształt, rozmiar, przerwa, kolor, obrys), Fullbright, Niski ogień, Bez bujania przy obrażeniach |
+
+Każdy moduł HUD ma też: rozmiar, kolor tekstu, tęczę (chroma), cień, tło i jego krycie, zaokrąglone rogi.
+Elementy przyczepiają się do najbliższej krawędzi ekranu i same wyrównują tekst do niej, więc trzymają układ przy każdej rozdzielczości.
+
+**Waypointy** zapisują się osobno dla każdego świata i serwera (`config/pvphud-waypoints.json`); po śmierci dodaje się punkt „Śmierć”.
+Ustawienia i profile: `config/pvphud.json`.
 
 ![HUD](zrzut-pvphud.png)
 ![Menu](zrzut-pvphud-menu.png)
+![Minimapa](zrzut-pvphud-minimapa.png)
+![Edytor](zrzut-pvphud-edytor.png)
 
 ## Budowanie ze źródeł
 ```bash
 cd pvphud-mod
-./gradlew build   # gotowy plik: build/libs/pvphud-1.0.0.jar
-./gradlew runClient   # uruchamia grę z modem
+./build-all.sh            # wszystkie wersje -> dist/
+./build-all.sh 1.21.4     # tylko jedna wersja
+./gradlew runClient -Pmc=1.21.4   # gra z modem
 ```
+Kod zależny od wersji gry (rysowanie, ekrany, mixiny) jest w `src/compat/<wariant>/`, a ustawienia wersji w `versions/<wersja>.properties`.
+
+Czcionka Poppins: SIL Open Font License 1.1 (`assets/pvphud/font/ofl-poppins.txt`).

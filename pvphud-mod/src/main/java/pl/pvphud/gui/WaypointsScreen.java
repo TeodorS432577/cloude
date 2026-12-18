@@ -29,6 +29,7 @@ public class WaypointsScreen extends BaseScreen {
     private TextField field;
 
     private int px, py, pw, ph, cx, cy, cw, ch;
+    private MenuFrame frame;
 
     public WaypointsScreen(Screen parent) {
         super(Text.translatable("pvphud.module.waypoints"));
@@ -37,15 +38,16 @@ public class WaypointsScreen extends BaseScreen {
 
     @Override
     protected boolean blurBackground() {
-        return true;
+        return MenuFrame.blur();
     }
 
     @Override
     protected void init() {
-        pw = Math.min(width - 20, 380);
-        ph = Math.min(height - 20, 290);
-        px = (width - pw) / 2;
-        py = (height - ph) / 2;
+        frame = new MenuFrame(width, height);
+        pw = frame.w;
+        px = frame.x;
+        py = frame.bodyY() - 2;
+        ph = frame.y + frame.h - py;
         cx = px + 10;
         cy = py + HEADER + 6;
         cw = pw - 20;
@@ -70,15 +72,12 @@ public class WaypointsScreen extends BaseScreen {
         scroll += (targetScroll - scroll) * 0.4;
         if (Math.abs(scroll - targetScroll) < 0.5) scroll = targetScroll;
 
-        Draw.panel(g, px, py, pw, ph, 6, Theme.PANEL, Theme.PANEL_BORDER);
-        boolean hb = Draw.inside(mx, my, px + 8, py + 9, 16, 16);
-        Draw.rect(g, px + 8, py + 9, 16, 16, 3, hb ? Theme.BUTTON_HOVER : Theme.BUTTON);
-        Draw.centered(g, "‹", px + 16, py + 13, Theme.TEXT, false);
-        g.item(ICON, px + 30, py + 9);
-        g.text(title.copy().formatted(Formatting.BOLD), px + 50, py + 8, Theme.TEXT, false);
+        frame.draw(g, MenuFrame.WAYPOINTS, mx, my);
+        g.icon("waypoints", px + 10, py + 9, 16, 0xFFFFFFFF);
+        g.text(title.copy().formatted(Formatting.BOLD), px + 30, py + 8, Theme.TEXT, false);
         String world = Waypoints.worldKey().replaceFirst("^sp:", "").replaceFirst("^mp:", "");
         g.push();
-        g.translate(px + 50, py + 20);
+        g.translate(px + 30, py + 20);
         g.scale(0.75f);
         g.text(Gfx.trim(world, (int) ((addX() - px - 60) / 0.75f)), 0, 0, Theme.TEXT_DIM, false);
         g.pop();
@@ -172,10 +171,7 @@ public class WaypointsScreen extends BaseScreen {
     @Override
     protected boolean onClick(double mx, double my, int button) {
         if (editing != null && !Draw.inside(mx, my, field.x, field.y, field.w, field.h)) commitEdit();
-        if (Draw.inside(mx, my, px + 8, py + 9, 16, 16)) {
-            back();
-            return true;
-        }
+        if (frame.click(mx, my, MenuFrame.WAYPOINTS, this)) return true;
         if (Draw.inside(mx, my, addX(), py + 9, 86, 16)) {
             Modules.WAYPOINTS.addHere(MinecraftClient.getInstance());
             targetScroll = maxScroll();

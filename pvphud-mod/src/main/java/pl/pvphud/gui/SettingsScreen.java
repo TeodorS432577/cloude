@@ -36,6 +36,7 @@ public class SettingsScreen extends BaseScreen {
     private SliderSetting dragging;
 
     private int px, py, pw, ph;
+    private MenuFrame frame;
     private int cx, cy, cw, ch;
 
     public SettingsScreen(Module module, Screen parent) {
@@ -57,15 +58,24 @@ public class SettingsScreen extends BaseScreen {
 
     @Override
     protected boolean blurBackground() {
-        return true;
+        return MenuFrame.blur();
+    }
+
+    private boolean general() {
+        return module == pl.pvphud.module.Modules.GENERAL;
+    }
+
+    private int tab() {
+        return general() ? MenuFrame.SETTINGS : MenuFrame.MODS;
     }
 
     @Override
     protected void init() {
-        pw = Math.min(width - 20, 360);
-        ph = Math.min(height - 20, 290);
-        px = (width - pw) / 2;
-        py = (height - ph) / 2;
+        frame = new MenuFrame(width, height);
+        pw = frame.w;
+        px = frame.x;
+        py = frame.bodyY() - 2;
+        ph = frame.y + frame.h - py;
         cx = px + 10;
         cy = py + HEADER + 4;
         cw = pw - 20;
@@ -103,13 +113,15 @@ public class SettingsScreen extends BaseScreen {
         scroll += (targetScroll - scroll) * 0.4;
         if (Math.abs(scroll - targetScroll) < 0.5) scroll = targetScroll;
 
-        Draw.panel(g, px, py, pw, ph, 6, Theme.PANEL, Theme.PANEL_BORDER);
+        frame.draw(g, tab(), mx, my);
 
-        // nagłówek
-        boolean hb = Draw.inside(mx, my, px + 8, py + 9, 16, 16);
-        Draw.rect(g, px + 8, py + 9, 16, 16, 3, hb ? Theme.BUTTON_HOVER : Theme.BUTTON);
-        Draw.centered(g, "‹", px + 16, py + 13, Theme.TEXT, false);
-        g.item(module.icon(), px + 30, py + 9);
+        // nagłówek modułu
+        if (!general()) {
+            boolean hb = Draw.inside(mx, my, px + 8, py + 9, 16, 16);
+            Draw.rect(g, px + 8, py + 9, 16, 16, 3, hb ? Theme.BUTTON_HOVER : Theme.BUTTON);
+            Draw.centered(g, "‹", px + 16, py + 13, Theme.TEXT, false);
+        }
+        g.icon(module.id, general() ? px + 12 : px + 30, py + 9, 16, 0xFFFFFFFF);
         int titleMax = pw - 50 - 70;
         g.text(Text.literal(Gfx.trim(module.name().getString(), titleMax)).formatted(Formatting.BOLD), px + 50, py + 8, Theme.TEXT, false);
         g.push();
@@ -117,10 +129,12 @@ public class SettingsScreen extends BaseScreen {
         g.scale(0.75f);
         g.text(Gfx.trim(module.description().getString(), (int) (titleMax / 0.75f)), 0, 0, Theme.TEXT_DIM, false);
         g.pop();
-        Text state = Text.translatable(module.isEnabled() ? "pvphud.enabled_short" : "pvphud.disabled_short");
-        int swX = px + pw - 12 - 20;
-        Draw.toggle(g, swX, py + 12, module, module.isEnabled());
-        g.text(state, swX - 5 - Gfx.textWidth(state), py + 13, Theme.TEXT_DIM, false);
+        if (!general()) {
+            Text state = Text.translatable(module.isEnabled() ? "pvphud.enabled_short" : "pvphud.disabled_short");
+            int swX = px + pw - 12 - 20;
+            Draw.toggle(g, swX, py + 12, module, module.isEnabled());
+            g.text(state, swX - 5 - Gfx.textWidth(state), py + 13, Theme.TEXT_DIM, false);
+        }
         g.fill(px + 1, py + HEADER, px + pw - 1, py + HEADER + 1, Theme.PANEL_BORDER);
 
         // zawartość
@@ -236,11 +250,12 @@ public class SettingsScreen extends BaseScreen {
 
     @Override
     protected boolean onClick(double mx, double my, int button) {
-        if (Draw.inside(mx, my, px + 8, py + 9, 16, 16)) {
+        if (frame.click(mx, my, tab(), this)) return true;
+        if (!general() && Draw.inside(mx, my, px + 8, py + 9, 16, 16)) {
             back();
             return true;
         }
-        if (Draw.inside(mx, my, px + pw - 34, py + 9, 26, 16)) {
+        if (!general() && Draw.inside(mx, my, px + pw - 34, py + 9, 26, 16)) {
             module.toggle();
             return true;
         }

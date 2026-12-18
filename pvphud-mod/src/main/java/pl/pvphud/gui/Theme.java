@@ -2,8 +2,12 @@ package pl.pvphud.gui;
 
 /** Kolory menu (ARGB). */
 public final class Theme {
-    public static final int ACCENT = 0xFF5B8CFF;
-    public static final int ACCENT_HOVER = 0xFF7AA2FF;
+    /** Kolor akcentu – zmieniany w zakładce USTAWIENIA. */
+    public static int ACCENT = 0xFF5599FF;
+    public static int ACCENT_HOVER = 0xFF77B0FF;
+    public static final int CHIP_HUD = 0xFF3D6FD6;
+    public static final int CHIP_PVP = 0xFFD6455A;
+    public static final int CHIP_VISUAL = 0xFF8A5CD6;
     public static final int PANEL = 0xEE111318;
     public static final int PANEL_BORDER = 0xFF2A2E38;
     public static final int HEADER = 0xFF161920;

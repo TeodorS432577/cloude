@@ -12,7 +12,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 
-/** Rysowanie na ekranie (wersja dla MC 1.21–1.21.5: DrawContext + MatrixStack). */
+/** Rysowanie na ekranie (wersja dla MC 1.21–1.21.1). */
 public final class Gfx {
     private static final Style SMOOTH = Style.EMPTY.withFont(Identifier.of("pvphud", "smooth"));
     /** Czy używać gładkiej czcionki (ustawiane przez moduł „Gładka czcionka”). */
@@ -95,6 +95,15 @@ public final class Gfx {
     public void effectIcon(RegistryEntry<StatusEffect> effect, int x, int y, int size) {
         Sprite sprite = MinecraftClient.getInstance().getStatusEffectSpriteManager().getSprite(effect);
         ctx.drawSprite(x, y, 0, size, size, sprite);
+    }
+
+    /** Ikona z assets/pvphud/textures/gui/sprites/icon/<name>.png, zabarwiona kolorem argb. */
+    public void icon(String name, int x, int y, int size, int argb) {
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor((argb >> 16 & 0xFF) / 255f, (argb >> 8 & 0xFF) / 255f,
+                (argb & 0xFF) / 255f, (argb >>> 24) / 255f);
+        ctx.drawGuiTexture(Identifier.of("pvphud", "icon/" + name), x, y, size, size);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
     }
 
     public void push() {

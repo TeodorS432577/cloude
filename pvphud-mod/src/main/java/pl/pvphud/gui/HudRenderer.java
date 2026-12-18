@@ -85,6 +85,7 @@ public final class HudRenderer {
         if (client.player == null || client.currentScreen instanceof EditorScreen) return;
         if (client.getDebugHud().shouldShowDebugHud()) return;
         Draw.frame();
+        if (pl.pvphud.Projection.useCamera) pl.pvphud.compat.Compat.updateProjectionFromCamera();
         Modules.WAYPOINTS.render(g);
         Modules.CROSSHAIR.render(g);
         for (Placed p : layout(g.width(), g.height(), false)) draw(g, p, false);

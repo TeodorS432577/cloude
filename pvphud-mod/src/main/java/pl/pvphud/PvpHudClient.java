@@ -30,7 +30,7 @@ public class PvpHudClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
-        pl.pvphud.compat.Gfx.smoothFont = Modules.SMOOTH_FONT::isEnabled;
+        pl.pvphud.compat.Gfx.smoothFont = Modules.GENERAL.smoothFont::on;
 
         menuKey = Compat.registerKey("key.pvphud.menu", GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY);
         zoomKey = Compat.registerKey("key.pvphud.zoom", GLFW.GLFW_KEY_C, CATEGORY);
@@ -54,7 +54,7 @@ public class PvpHudClient implements ClientModInitializer {
     private static void tick(MinecraftClient client) {
         boolean inGame = client.player != null && client.currentScreen == null;
         while (menuKey.wasPressed()) {
-            if (inGame) BaseScreen.open(new EditorScreen());
+            if (inGame) BaseScreen.open(new EditorScreen(null));
         }
         while (fullbrightKey.wasPressed()) {
             if (inGame) Modules.FULLBRIGHT.toggleWithMessage();

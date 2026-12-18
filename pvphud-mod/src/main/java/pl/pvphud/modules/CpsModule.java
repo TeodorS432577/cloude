@@ -19,7 +19,7 @@ public class CpsModule extends TextModule {
     private final BoolSetting showRight = add(new BoolSetting("cps_right", Section.GENERAL, true));
 
     public CpsModule() {
-        super("cps", Category.PVP, Items.STONE_BUTTON, true, Pos.topRight(2, 38), false);
+        super("cps", Category.PVP, Items.TRIPWIRE_HOOK, true, Pos.topRight(2, 38), false);
     }
 
     public static void click(int button) {
