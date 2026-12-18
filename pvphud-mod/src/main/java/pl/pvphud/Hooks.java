@@ -19,6 +19,11 @@ public final class Hooks {
         return result;
     }
 
+    public static void attack(net.minecraft.entity.Entity target) {
+        Modules.COMBO.onAttack(target);
+        Modules.REACH.onAttack();
+    }
+
     public static boolean hideHurtCam() {
         return Modules.NO_HURT_CAM.isEnabled();
     }

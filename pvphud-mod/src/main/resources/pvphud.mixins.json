@@ -2,6 +2,6 @@
   "required": true,
   "package": "pl.pvphud.compat.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["GameRendererMixin", "MouseMixin", "InGameHudMixin", "LightmapMixin", "OverlayMixin"],
+  "client": ["AttackMixin", "GameRendererMixin", "MouseMixin", "InGameHudMixin", "LightmapMixin", "OverlayMixin"],
   "injectors": { "defaultRequire": 1 }
 }

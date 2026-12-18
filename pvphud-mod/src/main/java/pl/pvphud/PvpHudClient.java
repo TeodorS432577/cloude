@@ -2,10 +2,8 @@ package pl.pvphud;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.util.ActionResult;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,14 +39,6 @@ public class PvpHudClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(PvpHudClient::tick);
         Compat.registerHud(HudRenderer::renderGame);
         Compat.registerWorldRender();
-
-        AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            if (world.isClient()) {
-                Modules.COMBO.onAttack(entity);
-                Modules.REACH.onAttack();
-            }
-            return ActionResult.PASS;
-        });
     }
 
     private static void tick(MinecraftClient client) {

@@ -11,11 +11,30 @@ version = "${project.mod_version}+mc${mc}"
 group = 'pl.pvphud'
 base { archivesName = 'pvphud' }
 
+def apiModules = ['fabric-api-base', 'fabric-key-binding-api-v1', 'fabric-rendering-v1',
+                  'fabric-lifecycle-events-v1', 'fabric-resource-loader-v0']
+configurations {
+    bundledApi { transitive = true }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${target.minecraft_version}"
     mappings "net.fabricmc:yarn:${target.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${target.fabric_version}"
+    // Tylko potrzebne moduły Fabric API – są wbudowane w plik moda (nie trzeba instalować Fabric API)
+    apiModules.each { name ->
+        def dep = fabricApi.module(name, target.fabric_version)
+        modImplementation dep
+        bundledApi dep
+    }
+}
+
+// Wbudowanie modułów (razem z ich zależnościami) w plik moda jako jar-in-jar
+afterEvaluate {
+    configurations.bundledApi.resolvedConfiguration.resolvedArtifacts.each { a ->
+        def id = a.moduleVersion.id
+        if (id.group == 'net.fabricmc.fabric-api') dependencies.add('include', "${id.group}:${id.name}:${id.version}")
+    }
 }
 
 // Kod zależny od wersji gry (rysowanie, ekrany, mixiny)
