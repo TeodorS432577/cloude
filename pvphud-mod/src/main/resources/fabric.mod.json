@@ -3,14 +3,14 @@
   "id": "pvphud",
   "version": "${version}",
   "name": "PvP HUD",
-  "description": "Klient PvP: FPS, CPS, ping, koordynaty, klawisze, zbroja, toggle sprint i zoom. Menu pod prawym Shiftem, elementy przeciąga się myszką.",
+  "description": "Klient PvP w stylu Lunar: HUD (FPS, CPS, ping, koordynaty, zbroja, mikstury, klawisze…), minimapa, waypointy, zoom, fullbright, własny celownik. Menu z wyszukiwarką pod prawym Shiftem.",
   "license": "MIT",
   "environment": "client",
   "entrypoints": { "client": ["pl.pvphud.PvpHudClient"] },
   "mixins": ["pvphud.mixins.json"],
   "depends": {
     "fabricloader": ">=0.16.0",
-    "minecraft": "~1.21.1",
+    "minecraft": "${minecraft}",
     "java": ">=21",
     "fabric-api": "*"
   }

@@ -2,15 +2,20 @@ package pl.pvphud;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.ActionResult;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import pl.pvphud.compat.BaseScreen;
+import pl.pvphud.compat.Compat;
+import pl.pvphud.gui.EditorScreen;
+import pl.pvphud.gui.HudRenderer;
+import pl.pvphud.gui.WaypointsScreen;
+import pl.pvphud.module.Module;
+import pl.pvphud.module.Modules;
 
 public class PvpHudClient implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("pvphud");
@@ -18,73 +23,49 @@ public class PvpHudClient implements ClientModInitializer {
 
     public static KeyBinding menuKey;
     public static KeyBinding zoomKey;
-
-    private static boolean sprintForced;
+    public static KeyBinding fullbrightKey;
+    public static KeyBinding waypointAddKey;
+    public static KeyBinding waypointListKey;
 
     @Override
     public void onInitializeClient() {
-        HudConfig.load();
+        Config.load();
+        pl.pvphud.compat.Gfx.smoothFont = Modules.SMOOTH_FONT::isEnabled;
 
-        menuKey = KeyBindingHelper.registerKeyBinding(
-                new KeyBinding("key.pvphud.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY));
-        zoomKey = KeyBindingHelper.registerKeyBinding(
-                new KeyBinding("key.pvphud.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, CATEGORY));
+        menuKey = Compat.registerKey("key.pvphud.menu", GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY);
+        zoomKey = Compat.registerKey("key.pvphud.zoom", GLFW.GLFW_KEY_C, CATEGORY);
+        fullbrightKey = Compat.registerKey("key.pvphud.fullbright", GLFW.GLFW_KEY_G, CATEGORY);
+        waypointAddKey = Compat.registerKey("key.pvphud.waypoint_add", GLFW.GLFW_KEY_B, CATEGORY);
+        waypointListKey = Compat.registerKey("key.pvphud.waypoint_list", GLFW.GLFW_KEY_N, CATEGORY);
 
         ClientTickEvents.END_CLIENT_TICK.register(PvpHudClient::tick);
-        HudRenderCallback.EVENT.register((ctx, tickCounter) -> renderHud(ctx));
+        Compat.registerHud(HudRenderer::renderGame);
+        Compat.registerWorldRender();
+
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (world.isClient()) {
+                Modules.COMBO.onAttack(entity);
+                Modules.REACH.onAttack();
+            }
+            return ActionResult.PASS;
+        });
     }
 
     private static void tick(MinecraftClient client) {
+        boolean inGame = client.player != null && client.currentScreen == null;
         while (menuKey.wasPressed()) {
-            if (client.player != null && client.currentScreen == null) client.setScreen(new HudMenuScreen());
+            if (inGame) BaseScreen.open(new EditorScreen());
         }
-
-        Zoom.tick(client, isHeld(client, zoomKey));
-
-        // Toggle sprint: klawisz sprintu jest stale "wciśnięty"
-        KeyBinding sprint = client.options.sprintKey;
-        if (client.player != null && HudConfig.get().toggleSprint) {
-            if (!sprint.isPressed()) sprint.setPressed(true);
-            sprintForced = true;
-        } else if (sprintForced) {
-            sprintForced = false;
-            if (client.options.getSprintToggled().getValue()) {
-                // w trybie "przełącz" z ustawień gry ponowne wciśnięcie wyłącza sprint
-                if (sprint.isPressed()) sprint.setPressed(true);
-            } else {
-                KeyBinding.updatePressedStates();
-            }
+        while (fullbrightKey.wasPressed()) {
+            if (inGame) Modules.FULLBRIGHT.toggleWithMessage();
         }
-    }
-
-    /**
-     * Sprawdza fizyczny stan klawisza. Dzięki temu zoom działa nawet wtedy, gdy ten sam klawisz
-     * ma inną akcję (domyślne C to też "Zapisz pasek narzędzi" w grze).
-     */
-    private static boolean isHeld(MinecraftClient client, KeyBinding binding) {
-        InputUtil.Key key = KeyBindingHelper.getBoundKeyOf(binding);
-        if (key.equals(InputUtil.UNKNOWN_KEY)) return false;
-        long window = client.getWindow().getHandle();
-        if (key.getCategory() == InputUtil.Type.MOUSE) {
-            return GLFW.glfwGetMouseButton(window, key.getCode()) == GLFW.GLFW_PRESS;
+        while (waypointAddKey.wasPressed()) {
+            if (inGame && Modules.WAYPOINTS.isEnabled()) Modules.WAYPOINTS.addHere(client);
         }
-        return InputUtil.isKeyPressed(window, key.getCode());
-    }
-
-    private static void renderHud(DrawContext ctx) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.currentScreen instanceof HudMenuScreen) return;
-        if (client.getDebugHud().shouldShowDebugHud()) return;
-
-        HudConfig cfg = HudConfig.get();
-        int sw = ctx.getScaledWindowWidth();
-        int sh = ctx.getScaledWindowHeight();
-        for (HudElement e : HudElements.ALL) {
-            HudConfig.Element ec = cfg.element(e);
-            if (!ec.enabled || !e.visible(client, false)) continue;
-            int w = e.width(client, false);
-            int h = e.height(client, false);
-            e.render(ctx, client, e.screenX(ec, sw, w), e.screenY(ec, sh, h), false);
+        while (waypointListKey.wasPressed()) {
+            if (inGame) BaseScreen.open(new WaypointsScreen(null));
         }
+        Modules.ZOOM.update(client, Compat.isHeld(zoomKey));
+        for (Module m : Modules.ALL) m.tick(client);
     }
 }

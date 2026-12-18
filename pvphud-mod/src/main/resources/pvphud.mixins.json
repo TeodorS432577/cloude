@@ -1,7 +1,7 @@
 {
   "required": true,
-  "package": "pl.pvphud.mixin",
+  "package": "pl.pvphud.compat.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["GameRendererMixin", "MouseMixin"],
+  "client": ["GameRendererMixin", "MouseMixin", "InGameHudMixin", "LightmapMixin", "OverlayMixin"],
   "injectors": { "defaultRequire": 1 }
 }

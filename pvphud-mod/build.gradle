@@ -1,21 +1,30 @@
 plugins {
-    id 'fabric-loom' version '1.10.5'
+    id 'fabric-loom' version '1.11.8'
 }
 
-version = project.mod_version
+// Wersja gry: ./gradlew build -Pmc=1.21.4  (ustawienia w versions/<wersja>.properties)
+def mc = (project.findProperty('mc') ?: '1.21.1').toString()
+def target = new Properties()
+file("versions/${mc}.properties").withInputStream { target.load(it) }
+
+version = "${project.mod_version}+mc${mc}"
 group = 'pl.pvphud'
 base { archivesName = 'pvphud' }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    minecraft "com.mojang:minecraft:${target.minecraft_version}"
+    mappings "net.fabricmc:yarn:${target.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${target.fabric_version}"
 }
 
+// Kod zależny od wersji gry (rysowanie, ekrany, mixiny)
+sourceSets.main.java.srcDirs += "src/compat/${target.compat}/java"
+
 processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand 'version': project.version }
+    inputs.property 'version', project.mod_version
+    inputs.property 'minecraft', mc
+    filesMatching('fabric.mod.json') { expand 'version': project.mod_version, 'minecraft': mc }
 }
 
 java {

@@ -1,0 +1,32 @@
+package pl.pvphud;
+
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
+
+/** Rzutowanie punktów świata na ekran (macierze zapisywane w każdej klatce renderowania świata). */
+public final class Projection {
+    private static final Matrix4f MATRIX = new Matrix4f();
+    private static double camX, camY, camZ;
+    private static boolean valid;
+
+    private Projection() {
+    }
+
+    public static void update(Matrix4f projection, Matrix4f view, double x, double y, double z) {
+        MATRIX.set(projection).mul(view);
+        camX = x;
+        camY = y;
+        camZ = z;
+        valid = true;
+    }
+
+    /** Zwraca {x, y} w pikselach GUI albo null, gdy punkt jest za kamerą. */
+    public static float[] toScreen(double x, double y, double z, int screenW, int screenH) {
+        if (!valid) return null;
+        Vector4f v = new Vector4f((float) (x - camX), (float) (y - camY), (float) (z - camZ), 1f);
+        MATRIX.transform(v);
+        if (v.w <= 0.05f) return null;
+        float nx = v.x / v.w, ny = v.y / v.w;
+        return new float[]{(nx * 0.5f + 0.5f) * screenW, (1f - (ny * 0.5f + 0.5f)) * screenH};
+    }
+}
