@@ -155,3 +155,21 @@ cd pvphud-mod
 Kod zależny od wersji gry (rysowanie, ekrany, mixiny) jest w `src/compat/<wariant>/`, a ustawienia wersji w `versions/<wersja>.properties`.
 
 Czcionka Poppins: SIL Open Font License 1.1 (`assets/pvphud/font/ofl-poppins.txt`).
+
+---
+
+# 🚀 PvP HUD Launcher
+
+Plik: `pvphud-launcher.zip` (kod w `launcher/`). Windows: rozpakuj i kliknij dwa razy `PvP-HUD-Launcher.bat`
+(szuka Javy w systemie albo tej, którą pobrał oficjalny Minecraft Launcher). macOS/Linux: `java -jar pvphud-launcher.jar`.
+
+- Wybierasz wersję gry i klikasz **GRAJ**: launcher instaluje Fabric Loader i PvP HUD do osobnego folderu
+  (`.minecraft/pvphud/<wersja>`), dodaje profil **„PvP HUD <wersja>”** do oficjalnego Minecraft Launchera i go otwiera.
+- Logowanie kontem Microsoft odbywa się w oficjalnym launcherze (Mojang nie pozwala innym programom logować się bez swojej zgody).
+- Zakładka **Mody**: lista modów tej wersji, dodawanie i usuwanie plików, otwieranie folderu.
+- Zakładka **Ustawienia**: folder Minecrafta, pamięć RAM dla gry, automatyczne otwieranie launchera, opcjonalnie pełne Fabric API.
+- Tryb tekstowy: `java -jar pvphud-launcher.jar --install 1.21.4 [--dir <.minecraft>] [--ram 4] [--fabric-api] [--no-launch]`.
+
+Budowanie: `pvphud-mod/build-all.sh`, potem `launcher/build.sh` (Java 8+, bez zależności).
+
+![Launcher](zrzut-launcher.png)
