@@ -1,6 +1,7 @@
 # NonClient – launcher + mod HUD (Fabric 1.21–1.21.11)
 
-`NonClient.exe` – launcher z wbudowanym modem dla 12 wersji (1.21–1.21.11).
+`NonClient.exe` / `NonClient.zip` – launcher zbudowany lokalnie przez użytkownika z HUD dla wszystkich 44 wersji
+(Fabric: 1.16–1.21.11 i 26.1–26.4.1; Forge: 1.7.10, 1.8.9, 1.12.2). Źródła portów na nowe wersje nie są w repo.
 
 ## Zmiany w wersji 2.1.0
 - „Moduły” → „Mody”, czytelniejsze menu (większe napisy, jaśniejszy tekst pomocniczy).
