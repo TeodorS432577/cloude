@@ -8,10 +8,11 @@ nested = f"{ROOT}/{v}/nested"
 if not os.path.isdir(nested):
     os.makedirs(nested)
     jar = f"/tmp/claude-0/s/505476917136/scratchpad/exe/res/NonClient.Mod.{v}.jar"
-    with zipfile.ZipFile(jar) as z:
-        for n in z.namelist():
-            if n.startswith("META-INF/jars/") and n.endswith(".jar"):
-                open(os.path.join(nested, os.path.basename(n)), "wb").write(z.read(n))
+    if os.path.exists(jar):
+        with zipfile.ZipFile(jar) as z:
+            for n in z.namelist():
+                if n.startswith("META-INF/jars/") and n.endswith(".jar"):
+                    open(os.path.join(nested, os.path.basename(n)), "wb").write(z.read(n))
     loader = next(p for p in cp["fabric"] if "fabric-loader" in p)
     with zipfile.ZipFile(loader) as z:
         for n in z.namelist():
