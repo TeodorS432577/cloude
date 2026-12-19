@@ -219,5 +219,6 @@
   "pvphud.optimize.applied": "Faster game settings applied",
   "pvphud.off": "Off",
   "pvphud.blocks": "%s bl.",
-  "pvphud.setting.hide_splash": "Hide yellow splash text"
+  "pvphud.setting.hide_splash": "Hide yellow splash text",
+  "pvphud.setting.hide_bottom_text": "Hide bottom text in menu"
 }

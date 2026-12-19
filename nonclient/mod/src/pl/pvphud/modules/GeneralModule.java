@@ -12,6 +12,7 @@ public class GeneralModule extends Module {
    public final BoolSetting menuBlur = this.add(new BoolSetting("menu_blur", Setting.Section.GENERAL, true));
    public final BoolSetting letterSpacing = this.add(new BoolSetting("letter_spacing", Setting.Section.GENERAL, true));
    public final BoolSetting hideSplash = this.add(new BoolSetting("hide_splash", Setting.Section.GENERAL, true));
+   public final BoolSetting hideBottomText = this.add(new BoolSetting("hide_bottom_text", Setting.Section.GENERAL, true));
    public final ColorSetting accent = this.add(new ColorSetting("accent_color", Setting.Section.STYLE, 5609983));
 
    public GeneralModule() {

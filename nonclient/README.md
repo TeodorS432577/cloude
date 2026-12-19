@@ -9,7 +9,7 @@
 - Nowy mod **Optymalizacja gry**: ukrywa dalekie przedmioty, kule XP, pociski, ramki/obrazy/stojaki
   (moby i gracze zawsze widoczne), ogranicza cząsteczki, obniża FPS przy alt+tab, przycisk „Zoptymalizuj”
   ustawia szybsze opcje grafiki.
-- Menu główne: bez żółtego napisu, ciemne kosmiczne tło, mniejsze zaokrąglenia przycisków,
+- Menu główne: bez żółtego napisu i bez napisów na dole (wersja gry, prawa autorskie), ciemne kosmiczne tło, mniejsze zaokrąglenia przycisków,
   ostre logo i czytelny podtytuł (tekstury 4×).
 
 ## Budowanie (dla kolejnych zmian)
@@ -18,3 +18,7 @@
 - `tools/setup_mc.py` pobiera klienta MC + mappingi, `tools/build.py` buduje 12 jarów
   (oryginalne klasy `compat` i `MinimapModule` są brane z jarów w oryginalnym exe),
   `tools/repack` (Mono.Cecil) podmienia jary w exe. Ścieżki w skryptach wskazują katalog roboczy sesji – do dostosowania.
+
+## SmartScreen
+Exe nie ma podpisu cyfrowego (oryginał też nie miał). Po pobraniu z internetu Windows go blokuje:
+Właściwości pliku/zipa → zaznacz „Odblokuj” → OK (albo „Więcej informacji” → „Uruchom mimo to”).

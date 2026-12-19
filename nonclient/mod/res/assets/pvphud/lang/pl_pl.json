@@ -219,5 +219,6 @@
   "pvphud.optimize.applied": "Zastosowano szybsze ustawienia gry",
   "pvphud.off": "Wył.",
   "pvphud.blocks": "%s bl.",
-  "pvphud.setting.hide_splash": "Ukryj żółty napis w menu"
+  "pvphud.setting.hide_splash": "Ukryj żółty napis w menu",
+  "pvphud.setting.hide_bottom_text": "Ukryj napisy na dole menu"
 }

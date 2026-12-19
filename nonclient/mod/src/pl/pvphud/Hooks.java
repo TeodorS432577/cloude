@@ -64,6 +64,10 @@ public final class Hooks {
       return Modules.OPTIMIZATION.fpsLimit(vanilla);
    }
 
+   public static boolean hideBottomText() {
+      return Modules.GENERAL.hideBottomText.on();
+   }
+
    public static boolean hideSplash() {
       return Modules.GENERAL.hideSplash.on();
    }

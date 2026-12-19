@@ -13,6 +13,7 @@ def groups(v):
     i = VERS.index(v)
     g = ["all"]
     g.append("fps_old" if i <= 1 else "fps_new")
+    g.append("text_int" if i <= 5 else "text_void")
     return g
 
 
