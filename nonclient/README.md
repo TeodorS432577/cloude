@@ -12,6 +12,16 @@
 - Menu główne: bez żółtego napisu i bez napisów na dole (wersja gry, prawa autorskie), ciemne kosmiczne tło, mniejsze zaokrąglenia przycisków,
   ostre logo i czytelny podtytuł (tekstury 4×).
 
+## Launcher (2.1)
+- Przycisk **MODY**: wyszukiwanie modów z Modrinth (kategorie: Popularne, Wydajność, Narzędzia, Wygląd, Rozgrywka, Biblioteki),
+  instalacja jednym kliknięciem z wymaganymi zależnościami i weryfikacją SHA1, zakładka „Zainstalowane” z usuwaniem.
+  Mody trafiają do `data\mods-user\<wersja>` (launcher już je ładuje przez Fabric).
+- **Wybór wersji jak w Lunar**: kliknięcie listy wersji otwiera okno z głównymi wersjami i kafelkami podwersji
+  (oznaczenia FABRIC + HUD / FABRIC / VANILLA).
+- Naprawiony błąd: instalacja modów nie działała (parser JSON nie obsługiwał tablic z Modrinth).
+- „HUD” wykrywany na podstawie jarów wbudowanych w exe (nowe wersje wystarczy dodać do `launcher/jars`).
+- Źródło: `launcher/` (dekompilacja + zmiany); build: `dotnet build -c Release` z jarami w `launcher/jars/`.
+
 ## Budowanie (dla kolejnych zmian)
 - `mod/src` – wspólny kod moda (identyczny dla wszystkich wersji), `mod/compat/<grupa>` – mixiny zależne od wersji,
   `mod/res` – zasoby nadpisujące jar.
