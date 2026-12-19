@@ -1,4 +1,18 @@
-# NonClient – launcher + mod HUD (Fabric 1.21–1.21.11)
+# NonClient – launcher + mod HUD
+
+![Menu główne NonClient](zdjecia/1_menu_glowne.png)
+
+| | |
+|---|---|
+| ![Lista modów](zdjecia/2_mody.png) | ![Optymalizacja gry](zdjecia/3_optymalizacja.png) |
+| Lista modów (MODY) | Mod „Optymalizacja gry” |
+| ![HUD w grze](zdjecia/4_hud_w_grze.png) | ![Launcher](zdjecia/5_launcher.png) |
+| HUD w grze | Launcher |
+| ![Pobieranie modów](zdjecia/6_launcher_mody.png) | ![Wybór wersji](zdjecia/8_launcher_wersje.png) |
+| Pobieranie modów z Modrinth | Wybór wersji jak w Lunar |
+
+**Pobierz:** [NonClient.zip](NonClient.zip)
+
 
 `NonClient.exe` / `NonClient.zip` – launcher zbudowany lokalnie przez użytkownika z HUD dla wszystkich 44 wersji
 (Fabric: 1.16–1.21.11 i 26.1–26.4.1; Forge: 1.7.10, 1.8.9, 1.12.2). Źródła portów na nowe wersje nie są w repo.

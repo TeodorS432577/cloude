@@ -1,3 +1,12 @@
+# 🎮 NonClient – launcher Minecraft z HUD PvP
+
+![NonClient](nonclient/zdjecia/1_menu_glowne.png)
+
+Launcher z modem HUD dla wszystkich wersji (1.7.10–26.4.1), pobieraniem modów z Modrinth i wyborem wersji jak w Lunar.
+**Pobierz:** [nonclient/NonClient.zip](nonclient/NonClient.zip) • więcej zdjęć i opis: [nonclient/README.md](nonclient/README.md)
+
+---
+
 # 🌊 Powódź – datapack do Minecraft 1.21+
 
 Woda stopniowo podnosi się w całym świecie (wokół wszystkich graczy w Overworldzie), towarzyszy jej burza.
