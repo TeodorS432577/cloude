@@ -61,9 +61,18 @@ public final class PanelLauncher {
 <ol class="d"><li>Włącz Minecrafta (Fabric 1.21.4) i poczekaj na menu główne.</li>
 <li>W folderze <b>mods</b> ma być <b>easybot-1.2.6-proxy.jar</b> (tylko jeden easybot, bez tboty-proxy-1.0.0.jar).</li>
 <li>Panel można też otworzyć w grze: przycisk „Panel” w menu botów albo klawisz K.</li></ol>
-<div class="d" id="s">Sprawdzam...</div></div>
-<script>let n=0;async function t(){n++;try{await fetch('http://localhost:25599/api/state',{mode:'no-cors',cache:'no-store'});location.href='http://localhost:25599/';return}catch(e){}
-document.getElementById('s').textContent='Gra jeszcze nie odpowiada (próba '+n+')';setTimeout(t,2000)}t();</script></body></html>
+<div style="margin:14px 0 6px">Gra jest na <b>innym komputerze</b>? Wpisz jego adres (jest w panelu u góry: „z innego komputera”):</div>
+<div style="display:flex;gap:8px"><input id="h" placeholder="np. 192.168.1.10" style="flex:1;font:inherit;color:#e6e8ec;background:#0f1115;border:1px solid #262a33;border-radius:8px;padding:7px 10px">
+<button onclick="save()" style="font:inherit;color:#e6e8ec;background:#1d3a26;border:1px solid #2c6b40;border-radius:8px;padding:7px 14px;cursor:pointer">Połącz</button></div>
+<div class="d" id="s" style="margin-top:10px">Sprawdzam...</div></div>
+<script>const H=document.getElementById('h');H.value=localStorage.getItem('tbotyHost')||'';
+function host(v){v=(v||'').trim().replace('https://','').replace('http://','');return v.split('/')[0].split(':')[0]}
+function save(){localStorage.setItem('tbotyHost',host(H.value));n=0;t()}
+H.addEventListener('keydown',e=>{if(e.key==='Enter')save()});
+async function ok(h){try{await fetch('http://'+h+':25599/api/state',{mode:'no-cors',cache:'no-store'});return true}catch(e){return false}}
+let n=0,tm=0;async function t(){clearTimeout(tm);n++;const list=['localhost'];const o=host(localStorage.getItem('tbotyHost'));if(o)list.unshift(o);
+for(const h of list){if(await ok(h)){location.href='http://'+h+':25599/';return}}
+document.getElementById('s').textContent='Gra jeszcze nie odpowiada ('+list.join(', ')+') - próba '+n;tm=setTimeout(t,2000)}t();</script></body></html>
 """;
 
     private static List<String> browsers() {
